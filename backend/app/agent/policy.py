@@ -20,6 +20,7 @@ IntentKind = Literal[
     "DECLINE_ORDER",
     "TRACK_ORDER",
     "CANCEL_ORDER",
+    "SUPPORT_HELP",
     "CLARIFY",
 ]
 
@@ -307,7 +308,20 @@ def analyze_user_message(message: str, state: dict[str, Any] | None = None) -> E
             clarifying_question=None if (order_id_match or st.get("last_order_id")) else "Which order ID would you like me to cancel?",
         )
 
-    # 3. Order tracking intent
+    # 3. Support / complaint / refund guidance (read-only assistance — NEVER auto-submits or approves refunds!)
+    if re.search(
+        r"\b(missing (?:an? |one )?item|wrong (?:dish|item|order|restaurant)|damaged|spilled|stale|cold food|poor quality|hasn'?t arrived|not delivered|never arrived|late delivery|delayed|refund|complaint|support ticket|help with (?:my )?order)\b",
+        low,
+    ):
+        return ExtractedConstraints(
+            raw_text=text,
+            intent="SUPPORT_HELP",
+            decision="ASK",
+            decision_reason="Categorize support issue safely and ask user to confirm before submitting any ticket.",
+            order_id=order_id_match.group(1) if order_id_match else st.get("last_order_id"),
+        )
+
+    # 4. Order tracking intent
     if re.search(r"\b(track|status|where is my order|my orders?|order history)\b", low) or (
         order_id_match and "cancel" not in low
     ):

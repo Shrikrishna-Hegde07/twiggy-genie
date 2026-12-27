@@ -4,10 +4,13 @@ import type {
   ConversationDetail,
   ConversationSummary,
   DietType,
+  IssueCategory,
   MenuResponse,
   Order,
   OrderPreview,
   RestaurantSummary,
+  SupportRequestType,
+  SupportTicket,
   UserProfile,
 } from "../types";
 
@@ -251,7 +254,71 @@ export const api = {
 
   deleteConversation: (token: string, id: string) =>
     request<void>(`/api/conversations/${id}`, token, { method: "DELETE" }),
+
+  listSupportTickets: (token: string) =>
+    request<SupportTicket[]>("/api/support/tickets", token),
+
+  getSupportTicket: (token: string, ticketId: string) =>
+    request<SupportTicket>(`/api/support/tickets/${ticketId}`, token),
+
+  createSupportTicket: (
+    token: string,
+    payload: {
+      order_id: string;
+      issue_category: IssueCategory;
+      request_type: SupportRequestType;
+      description: string;
+      requested_refund_amount?: number | null;
+    }
+  ) =>
+    request<SupportTicket>("/api/support/tickets", token, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateSupportTicket: (
+    token: string,
+    ticketId: string,
+    payload: { description?: string; requested_refund_amount?: number | null; status?: string }
+  ) =>
+    request<SupportTicket>(`/api/support/tickets/${ticketId}`, token, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
 };
+
+export async function subscribeOrderStream(
+  token: string,
+  orderId: string,
+  onOrder: (order: Order) => void,
+  signal: AbortSignal
+): Promise<void> {
+  const resp = await fetch(`${API_BASE}/api/orders/${encodeURIComponent(orderId)}/stream`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "text/event-stream" },
+    signal,
+  });
+  if (!resp.ok || !resp.body) return;
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const blocks = buffer.split("\n\n");
+    buffer = blocks.pop() || "";
+    for (const block of blocks) {
+      if (!block.trim() || block.startsWith(":")) continue;
+      const dataLines = block
+        .split("\n")
+        .filter((l) => l.startsWith("data:"))
+        .map((l) => l.slice(5).trim());
+      if (dataLines.length) {
+        onOrder(JSON.parse(dataLines.join("\n")) as Order);
+      }
+    }
+  }
+}
 
 export interface StreamHandlers {
   onMeta?: (data: { conversation_id: string; mode: string }) => void;

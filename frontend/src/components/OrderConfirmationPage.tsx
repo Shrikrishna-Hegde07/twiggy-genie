@@ -1,16 +1,18 @@
-import { CheckCircle2, Clock, Package, Sparkles } from "lucide-react";
+import { CheckCircle2, Clock, LifeBuoy, Package, Sparkles } from "lucide-react";
 import type { Order } from "../types";
 
 interface OrderConfirmationPageProps {
   order: Order | null;
   onTrackOrders: () => void;
   onOrderMore: () => void;
+  onNeedHelp?: (orderId: string) => void;
 }
 
 export function OrderConfirmationPage({
   order,
   onTrackOrders,
   onOrderMore,
+  onNeedHelp,
 }: OrderConfirmationPageProps) {
   if (!order) {
     return (
@@ -88,6 +90,17 @@ export function OrderConfirmationPage({
             <Sparkles className="h-4 w-4" style={{ color: "var(--primary)" }} />
             Order Something Else
           </button>
+          {onNeedHelp && (
+            <button
+              type="button"
+              onClick={() => onNeedHelp(order.order_id)}
+              className="inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3 text-xs font-bold"
+              style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--text-secondary)" }}
+            >
+              <LifeBuoy className="h-4 w-4" style={{ color: "var(--primary)" }} />
+              Need Help?
+            </button>
+          )}
         </div>
       </div>
     </div>

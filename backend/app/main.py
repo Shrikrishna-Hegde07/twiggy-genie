@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
-from app.api import auth_router, chat_router, commerce_router, health_router
+from app.api import auth_router, chat_router, commerce_router, health_router, support_router
 from app.config import get_settings
 from app.core import configure_logging, register_exception_handlers
 from app.database import Base, get_engine
@@ -78,6 +78,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(commerce_router)
     app.include_router(chat_router)
+    app.include_router(support_router)
 
     # Mount authenticated Streamable HTTP MCP server at /mcp (no 307 redirects)
     app.router.routes.append(AuthenticatedMCPRoute())

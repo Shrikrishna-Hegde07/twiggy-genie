@@ -11,6 +11,7 @@ export type AppView =
   | "checkout"
   | "confirmation"
   | "orders"
+  | "support"
   | "profile"
   | "preferences"
   | "settings";
@@ -235,6 +236,68 @@ export interface UIPayload {
   preview?: OrderPreview;
   order?: Order;
   orders?: Order[];
+  support_draft?: SupportDraft;
+}
+
+export type IssueCategory =
+  | "MISSING_ITEMS"
+  | "INCORRECT_ITEMS"
+  | "DAMAGED_PACKAGING"
+  | "POOR_QUALITY"
+  | "WRONG_RESTAURANT"
+  | "DELAYED_DELIVERY"
+  | "NOT_DELIVERED"
+  | "OTHER";
+
+export type SupportRequestType =
+  | "REFUND_INVESTIGATION"
+  | "MISSING_ITEM_ASSISTANCE"
+  | "REPLACEMENT_REQUEST"
+  | "DAMAGED_ITEM_ASSISTANCE"
+  | "CANCELLATION_ASSISTANCE";
+
+export type SupportTicketStatus =
+  | "SUBMITTED"
+  | "UNDER_REVIEW"
+  | "APPROVED"
+  | "REJECTED"
+  | "RESOLVED";
+
+export interface SupportDraft {
+  order_id: string;
+  issue_category: IssueCategory;
+  request_type: SupportRequestType;
+  description: string;
+}
+
+export interface SupportTicketEvent {
+  from_status: string | null;
+  to_status: string;
+  actor: string;
+  note: string | null;
+  created_at: string;
+}
+
+export interface SupportTicket {
+  ticket_id: string;
+  user_id: string;
+  order_id: string;
+  restaurant_name: string;
+  order_total: number;
+  order_status: string;
+  issue_category: IssueCategory;
+  request_type: SupportRequestType;
+  description: string;
+  requested_refund_amount: number | null;
+  status: SupportTicketStatus;
+  resolution_notes: string | null;
+  payment_refund_verified: boolean;
+  simulated_resolution: boolean;
+  refund_disclosure: string;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+  events: SupportTicketEvent[];
 }
 
 export interface ChatMessage {

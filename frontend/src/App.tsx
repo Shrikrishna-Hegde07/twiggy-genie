@@ -17,6 +17,7 @@ import { RestaurantDetails } from "./components/RestaurantDetails";
 import { SearchBar } from "./components/SearchBar";
 import { SettingsPage } from "./components/SettingsPage";
 import { SmartFoodImage } from "./components/SmartFoodImage";
+import { SupportPage } from "./components/SupportPage";
 import { WelcomeChoice } from "./components/WelcomeChoice";
 import { HERO_IMAGE } from "./lib/media";
 import type {
@@ -30,6 +31,7 @@ import type {
   Order,
   OrderPreview,
   RestaurantSummary,
+  SupportDraft,
   ThemeMode,
   ToolTraceEntry,
   UIPayload,
@@ -70,6 +72,7 @@ function parseHash(): { view: AppView | null; restaurantId: string | null } {
       "checkout",
       "confirmation",
       "orders",
+      "support",
       "profile",
       "preferences",
       "settings",
@@ -125,6 +128,7 @@ export function App() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [lastConfirmedOrder, setLastConfirmedOrder] = useState<Order | null>(null);
+  const [supportDraft, setSupportDraft] = useState<SupportDraft | null>(null);
 
   const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>(() => {
     try {
@@ -295,14 +299,24 @@ export function App() {
     };
   }, [token, view, activeRestaurantId]);
 
-  // Poll orders while on Orders page
+  // Fallback poll while on Orders page (primary active order streams live over SSE!)
   useEffect(() => {
     if (!token || view !== "orders") return;
     const id = setInterval(() => {
       api.listOrders(token).then(setOrders).catch(() => {});
-    }, 5000);
+    }, 10000);
     return () => clearInterval(id);
   }, [token, view]);
+
+  const handleOrderUpdated = useCallback((updated: Order) => {
+    setOrders((prev) => {
+      const idx = prev.findIndex((o) => o.order_id === updated.order_id);
+      if (idx === -1) return [updated, ...prev];
+      const next = [...prev];
+      next[idx] = updated;
+      return next;
+    });
+  }, []);
 
   const sortedRestaurants = useMemo(() => {
     const copy = [...restaurants];
@@ -1065,6 +1079,10 @@ export function App() {
                 onNewChat={handleNewChat}
                 onSelectConversation={handleSelectConversation}
                 onDeleteConversation={handleDeleteConversation}
+                onOpenSupportDraft={(draft) => {
+                  setSupportDraft(draft);
+                  navigate("support");
+                }}
               />
             </div>
             <div className="hidden xl:block xl:col-span-3 h-[calc(100dvh-4rem)] border-l" style={{ borderColor: "var(--border)" }}>
@@ -1143,6 +1161,15 @@ export function App() {
               order={lastConfirmedOrder}
               onTrackOrders={() => navigate("orders")}
               onOrderMore={() => navigate(entryMode === "genie" ? "genie" : "explore")}
+              onNeedHelp={(oid) => {
+                setSupportDraft({
+                  order_id: oid,
+                  issue_category: "OTHER",
+                  request_type: "REFUND_INVESTIGATION",
+                  description: "",
+                });
+                navigate("support");
+              }}
             />
           </div>
         )}
@@ -1151,11 +1178,40 @@ export function App() {
         {view === "orders" && (
           <div className="pb-24 lg:pb-8">
             <OrderTracker
+              token={token}
               orders={orders}
               loading={ordersLoading}
               onRefresh={handleRefreshOrders}
+              onOrderUpdated={handleOrderUpdated}
               onCancel={handleCancelOrder}
+              onNeedHelp={(oid) => {
+                setSupportDraft({
+                  order_id: oid,
+                  issue_category: "MISSING_ITEMS",
+                  request_type: "REFUND_INVESTIGATION",
+                  description: "",
+                });
+                navigate("support");
+              }}
               onStartOrdering={() => navigate(entryMode === "genie" ? "genie" : "explore")}
+            />
+          </div>
+        )}
+
+        {/* ==================== HELP & SUPPORT ==================== */}
+        {view === "support" && (
+          <div className="pb-24 lg:pb-8">
+            <SupportPage
+              token={token}
+              orders={orders}
+              initialDraft={supportDraft}
+              onDraftConsumed={() => setSupportDraft(null)}
+              onAskGenieSupport={() => {
+                navigate("genie");
+                setTimeout(() => {
+                  handleSendMessage("I need help with my order");
+                }, 80);
+              }}
             />
           </div>
         )}
@@ -1170,6 +1226,7 @@ export function App() {
                 setProfile(updated);
                 setSelectedCity(updated.city);
               }}
+              onOpenSupport={() => navigate("support")}
               onLogout={handleLogout}
             />
           </div>

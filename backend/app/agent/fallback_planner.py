@@ -291,6 +291,54 @@ async def run_deterministic_turn(
             intent=constraints.intent,
         )
 
+    # --- 3.5. SUPPORT / COMPLAINT / REFUND GUIDANCE (never auto-approves or claims refund paid!) ---
+    if constraints.intent == "SUPPORT_HELP":
+        low_msg = message.lower()
+        if "missing" in low_msg:
+            cat, rtype = "MISSING_ITEMS", "MISSING_ITEM_ASSISTANCE"
+        elif "wrong restaurant" in low_msg:
+            cat, rtype = "WRONG_RESTAURANT", "REPLACEMENT_REQUEST"
+        elif "wrong" in low_msg or "incorrect" in low_msg:
+            cat, rtype = "INCORRECT_ITEMS", "REPLACEMENT_REQUEST"
+        elif "damaged" in low_msg or "spilled" in low_msg or "packaging" in low_msg:
+            cat, rtype = "DAMAGED_PACKAGING", "DAMAGED_ITEM_ASSISTANCE"
+        elif "quality" in low_msg or "stale" in low_msg or "cold" in low_msg:
+            cat, rtype = "POOR_QUALITY", "REFUND_INVESTIGATION"
+        elif "hasn't arrived" in low_msg or "not delivered" in low_msg or "never arrived" in low_msg:
+            cat, rtype = "NOT_DELIVERED", "REFUND_INVESTIGATION"
+        elif "late" in low_msg or "delay" in low_msg:
+            cat, rtype = "DELAYED_DELIVERY", "REFUND_INVESTIGATION"
+        elif "refund" in low_msg:
+            cat, rtype = "OTHER", "REFUND_INVESTIGATION"
+        else:
+            cat, rtype = "OTHER", "REFUND_INVESTIGATION"
+
+        ok_t, t_data, _ = await bridge.call("track_order", {"order_id": constraints.order_id} if constraints.order_id else {})
+        recent_orders = t_data.get("orders", []) if ok_t else []
+        target_order = recent_orders[0] if recent_orders else None
+        ui_payload["support_draft"] = {
+            "order_id": target_order["order_id"] if target_order else "",
+            "issue_category": cat,
+            "request_type": rtype,
+            "description": message.strip(),
+        }
+        order_ref = f" for order **`{target_order['order_id']}`** ({target_order.get('restaurant_name', '')})" if target_order else ""
+        return AgentTurnResult(
+            reply=(
+                f"I can help you prepare a support request{order_ref}.\n\n"
+                f"- **Suggested Category:** `{cat}`\n"
+                f"- **Suggested Request Type:** `{rtype}`\n"
+                "- **Important:** I **cannot** automatically submit, approve, or process refunds. "
+                "All refund/replacement requests are reviewed through **Help & Support**, and no real payment transfer occurs in this demo environment.\n\n"
+                "Please review and click **Open Support Form** below if you approve submitting this request."
+            ),
+            new_state=new_state,
+            ui_payload=ui_payload,
+            decision="ASK",
+            intent="SUPPORT_HELP",
+            asked_clarifying_question=True,
+        )
+
     # --- 4. TRACK ORDER ---
     if constraints.intent == "TRACK_ORDER":
         args = {"order_id": constraints.order_id} if constraints.order_id else {}

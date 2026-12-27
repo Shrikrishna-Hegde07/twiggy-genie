@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Clock,
   Flame,
+  LifeBuoy,
   MessageSquarePlus,
   Plus,
   Send,
@@ -12,7 +13,13 @@ import {
   Trash2,
 } from "lucide-react";
 import { getDishImage, getRestaurantImage } from "../lib/media";
-import type { ChatMessage, ConversationSummary, Dish, RestaurantSummary } from "../types";
+import type {
+  ChatMessage,
+  ConversationSummary,
+  Dish,
+  RestaurantSummary,
+  SupportDraft,
+} from "../types";
 import { SmartFoodImage } from "./SmartFoodImage";
 import { ToolTrace } from "./ToolTrace";
 
@@ -31,6 +38,7 @@ interface GenieChatProps {
   onNewChat?: () => void;
   onSelectConversation?: (id: string) => void;
   onDeleteConversation?: (id: string) => void;
+  onOpenSupportDraft?: (draft: SupportDraft) => void;
 }
 
 const SUGGESTED_PROMPTS = [
@@ -71,9 +79,24 @@ function renderMarkdown(text: string) {
       <p key={i} className={line.trim() === "" ? "h-1.5" : "leading-relaxed"}>
         {parts.map((part, pi) => {
           if (part.startsWith("**") && part.endsWith("**")) {
+            const inner = part.slice(2, -2);
+            if (inner.startsWith("`") && inner.endsWith("`") && inner.length > 2) {
+              return (
+                <code
+                  key={pi}
+                  className="rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold"
+                  style={{
+                    backgroundColor: "var(--surface-muted)",
+                    color: "var(--text)",
+                  }}
+                >
+                  {inner.slice(1, -1)}
+                </code>
+              );
+            }
             return (
               <strong key={pi} className="font-bold" style={{ color: "var(--text)" }}>
-                {part.slice(2, -2)}
+                {inner}
               </strong>
             );
           }
@@ -239,6 +262,7 @@ export function GenieChat({
   onNewChat,
   onSelectConversation,
   onDeleteConversation,
+  onOpenSupportDraft,
 }: GenieChatProps) {
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
@@ -481,6 +505,39 @@ export function GenieChat({
                             {msg.ui_payload.dishes.slice(0, 4).map((d) => (
                               <MiniDishCard key={d.id} d={d} onAdd={onQuickAddDish} />
                             ))}
+                          </div>
+                        )}
+
+                      {!isUser &&
+                        msg.ui_payload?.support_draft &&
+                        onOpenSupportDraft && (
+                          <div
+                            className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-3"
+                            style={{
+                              backgroundColor: "var(--surface-cream)",
+                              borderColor: "var(--border)",
+                            }}
+                          >
+                            <div className="min-w-0 text-xs">
+                              <p className="font-bold flex items-center gap-1.5" style={{ color: "var(--text)" }}>
+                                <LifeBuoy className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--primary)" }} />
+                                Draft Support Request Ready
+                              </p>
+                              <p className="mt-0.5 text-[11px]" style={{ color: "var(--text-secondary)" }}>
+                                {msg.ui_payload.support_draft.issue_category.replace(/_/g, " ")}
+                                {msg.ui_payload.support_draft.order_id
+                                  ? ` · Order ${msg.ui_payload.support_draft.order_id}`
+                                  : ""}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => onOpenSupportDraft(msg.ui_payload!.support_draft!)}
+                              className="tg-btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-bold"
+                            >
+                              <LifeBuoy className="h-3.5 w-3.5" />
+                              Open Support Form
+                            </button>
                           </div>
                         )}
                     </div>

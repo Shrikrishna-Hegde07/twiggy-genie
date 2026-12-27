@@ -1,4 +1,5 @@
 import {
+  LifeBuoy,
   MapPin,
   Search,
   Settings,
@@ -30,6 +31,7 @@ const NAV_ITEMS: { id: AppView; label: string }[] = [
   { id: "explore", label: "Explore" },
   { id: "genie", label: "Genie AI" },
   { id: "orders", label: "Orders" },
+  { id: "support", label: "Support" },
 ];
 
 export function Header({
@@ -147,6 +149,21 @@ export function Header({
           </button>
 
           <ThemeSelector theme={theme} onChange={onThemeChange} />
+
+          <button
+            type="button"
+            onClick={() => onNavigate("support")}
+            aria-label="Help and Support"
+            title="Help & Support"
+            className="hidden sm:flex lg:hidden h-9 w-9 items-center justify-center rounded-full border transition shrink-0"
+            style={{
+              backgroundColor: view === "support" ? "var(--primary-soft)" : "var(--surface)",
+              borderColor: view === "support" ? "var(--primary)" : "var(--border)",
+              color: view === "support" ? "var(--primary)" : "var(--text-secondary)",
+            }}
+          >
+            <LifeBuoy className="h-4 w-4" />
+          </button>
 
           <button
             type="button"

@@ -33,6 +33,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <li><button type="button" onClick={() => onNavigate("explore")} className="hover:underline">Explore Restaurants</button></li>
               <li><button type="button" onClick={() => onNavigate("search")} className="hover:underline">Search Dishes</button></li>
               <li><button type="button" onClick={() => onNavigate("orders")} className="hover:underline">Track My Orders</button></li>
+              <li><button type="button" onClick={() => onNavigate("support")} className="hover:underline">Help &amp; Support</button></li>
               <li><button type="button" onClick={() => onNavigate("settings")} className="hover:underline">Settings &amp; Photo Credits</button></li>
             </ul>
           </div>

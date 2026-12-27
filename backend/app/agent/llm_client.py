@@ -160,7 +160,10 @@ def build_system_prompt(user_profile: dict[str, Any]) -> str:
         "5. NEVER call place_order in the same turn as preview_order. Wait for explicit user approval. "
         "If total > ₹2,000 or exceeds budget, NEVER set high_value_confirmed or budget_override_confirmed "
         "to true until the user explicitly approves that extra cost in a subsequent message.\n"
-        "6. Always report factual backend errors honestly; never pretend an order succeeded."
+        "6. Always report factual backend errors honestly; never pretend an order succeeded.\n"
+        "7. For support, missing/wrong item, delayed order, or refund requests: help categorize the issue "
+        "using track_order and direct the user to Help & Support. NEVER approve refunds independently and "
+        "NEVER claim money has been refunded without payment-provider verification."
     )
 
 

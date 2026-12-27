@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile
-from sqlalchemy.orm import Session
-
+import asyncio
+import json
 import uuid
 from pathlib import Path
 
+from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
+from fastapi.responses import StreamingResponse
+from sqlalchemy.orm import Session
+
 from app.auth import get_current_user
 from app.core import GuardrailViolationError, NotFoundError
-from app.database import get_db
+from app.database import get_db, get_session_factory
 from app.models import Restaurant, User
 from app.schemas import (
     CancelOrderRequest,
@@ -258,6 +261,56 @@ def track_order(
     db: Session = Depends(get_db),
 ) -> OrderOut:
     return OrderService(db).track_orders(current_user, order_id)[0]
+
+
+@router.get("/orders/{order_id}/stream")
+async def stream_order_status(
+    order_id: str,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    """Real SSE stream emitting persisted order snapshots whenever the backend simulator advances status."""
+    # Validate ownership immediately before opening the stream
+    initial = OrderService(db).track_orders(current_user, order_id)[0]
+    uid = current_user.id
+    oid = initial.order_id
+
+    async def event_gen():
+        last_key = (initial.status, len(initial.events))
+        yield f"event: order\ndata: {json.dumps(initial.model_dump(mode='json'))}\n\n"
+        if initial.status in ("DELIVERED", "CANCELLED"):
+            return
+        # Stream live DB changes for up to ~5 minutes per connection
+        for _ in range(150):
+            if await request.is_disconnected():
+                return
+            await asyncio.sleep(2.0)
+            if await request.is_disconnected():
+                return
+            with get_session_factory()() as poll_db:
+                poll_user = poll_db.get(User, uid)
+                if poll_user is None:
+                    return
+                current = OrderService(poll_db).track_orders(poll_user, oid)[0]
+            cur_key = (current.status, len(current.events))
+            if cur_key != last_key:
+                last_key = cur_key
+                yield f"event: order\ndata: {json.dumps(current.model_dump(mode='json'))}\n\n"
+            else:
+                yield ": keepalive\n\n"
+            if current.status in ("DELIVERED", "CANCELLED"):
+                return
+
+    return StreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.post("/orders/{order_id}/cancel", response_model=OrderOut)

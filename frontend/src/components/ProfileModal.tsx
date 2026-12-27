@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogOut, MapPin, Trash2 } from "lucide-react";
+import { LifeBuoy, LogOut, MapPin, Trash2 } from "lucide-react";
 import { api } from "../api/client";
 import { CITIES } from "../lib/media";
 import type { DietType, UserProfile } from "../types";
@@ -9,12 +9,13 @@ interface ProfileViewProps {
   profile: UserProfile;
   onUpdated: (p: UserProfile) => void;
   onLogout: () => void;
+  onOpenSupport?: () => void;
 }
 
 const DIETS: DietType[] = ["veg", "jain", "eggetarian", "nonveg"];
 const ALLERGENS = ["peanut", "dairy", "gluten", "soy", "egg", "shellfish", "tree_nut"];
 
-export function ProfileView({ token, profile, onUpdated, onLogout }: ProfileViewProps) {
+export function ProfileView({ token, profile, onUpdated, onLogout, onOpenSupport }: ProfileViewProps) {
   const [diet, setDiet] = useState<DietType>(profile.diet);
   const [city, setCity] = useState(profile.city);
   const [budget, setBudget] = useState(profile.default_budget || 500);
@@ -84,19 +85,36 @@ export function ProfileView({ token, profile, onUpdated, onLogout }: ProfileView
             {profile.is_eval_user ? " · isolated eval user" : ""}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onLogout}
-          className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition hover:opacity-80"
-          style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--danger)",
-          }}
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Sign out
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenSupport && (
+            <button
+              type="button"
+              onClick={onOpenSupport}
+              className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition hover:opacity-80"
+              style={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--border)",
+                color: "var(--primary)",
+              }}
+            >
+              <LifeBuoy className="h-3.5 w-3.5" />
+              Help &amp; Support
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onLogout}
+            className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition hover:opacity-80"
+            style={{
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)",
+              color: "var(--danger)",
+            }}
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign out
+          </button>
+        </div>
       </div>
 
       <div className="tg-card rounded-3xl p-5 sm:p-6 space-y-4">
