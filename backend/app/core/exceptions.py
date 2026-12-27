@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+
+logger = logging.getLogger("twiggy.errors")
 
 
 class TwiggyError(Exception):
@@ -100,5 +103,17 @@ def register_exception_handlers(app: FastAPI) -> None:
                 "code": "VALIDATION_ERROR",
                 "message": "Invalid request payload.",
                 "details": {"errors": safe_errors},
+            },
+        )
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled error on %s %s: %s", request.method, request.url.path, type(exc).__name__)
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": True,
+                "code": "INTERNAL_ERROR",
+                "message": "An unexpected server error occurred. Please try again.",
             },
         )

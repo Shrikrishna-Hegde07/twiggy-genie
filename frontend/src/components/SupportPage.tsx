@@ -77,6 +77,11 @@ export function SupportPage({
     setLoading(true);
     try {
       setTickets(await api.listSupportTickets(token));
+    } catch (err) {
+      setFormMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : "Could not load support tickets.",
+      });
     } finally {
       setLoading(false);
     }
@@ -141,9 +146,16 @@ export function SupportPage({
   };
 
   const openTicket = async (tid: string) => {
-    const fresh = await api.getSupportTicket(token, tid);
-    setSelectedTicket(fresh);
-    setTab("detail");
+    try {
+      const fresh = await api.getSupportTicket(token, tid);
+      setSelectedTicket(fresh);
+      setTab("detail");
+    } catch (err) {
+      setFormMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : "Could not open ticket details.",
+      });
+    }
   };
 
   return (

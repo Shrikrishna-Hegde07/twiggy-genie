@@ -29,6 +29,7 @@ export function MenuSection({
   const [jainOnly, setJainOnly] = useState(false);
   const [safeOnly, setSafeOnly] = useState(false);
   const [maxSpice, setMaxSpice] = useState<number | null>(null);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
 
   const qtyByDish = useMemo(() => {
     const map: Record<string, number> = {};
@@ -46,9 +47,10 @@ export function MenuSection({
       if (jainOnly && !d.jain_friendly) return false;
       if (safeOnly && (!d.diet_compatible || !d.allergen_safe)) return false;
       if (maxSpice !== null && d.spice_level > maxSpice) return false;
+      if (maxPrice !== null && d.price > maxPrice) return false;
       return true;
     });
-  }, [dishes, query, vegFilter, jainOnly, safeOnly, maxSpice]);
+  }, [dishes, query, vegFilter, jainOnly, safeOnly, maxSpice, maxPrice]);
 
   const groups = useMemo(() => {
     const compatible = filtered.filter((d) => d.diet_compatible && d.allergen_safe);
@@ -135,6 +137,19 @@ export function MenuSection({
             }}
           >
             Mild (≤2/5)
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMaxPrice((p) => (p === 300 ? null : 300))}
+            className="rounded-full border px-3 py-1.5 text-xs font-semibold transition"
+            style={{
+              backgroundColor: maxPrice === 300 ? "var(--amber-soft)" : "var(--surface)",
+              borderColor: maxPrice === 300 ? "var(--amber)" : "var(--border)",
+              color: maxPrice === 300 ? "var(--amber)" : "var(--text-secondary)",
+            }}
+          >
+            Under ₹300
           </button>
         </div>
       </div>

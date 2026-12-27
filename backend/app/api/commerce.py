@@ -12,7 +12,8 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
-from app.core import GuardrailViolationError, NotFoundError
+from app.config import get_settings
+from app.core import ForbiddenError, GuardrailViolationError, NotFoundError
 from app.database import get_db, get_session_factory
 from app.models import Restaurant, User
 from app.schemas import (
@@ -99,6 +100,12 @@ async def upload_restaurant_image(
     db: Session = Depends(get_db),
 ) -> RestaurantSummaryOut:
     """Optional authenticated restaurant image upload (validates type, magic bytes, size <= 5MB)."""
+    settings = get_settings()
+    if current_user.is_eval_user or (settings.is_production and not settings.allow_demo_image_upload):
+        raise ForbiddenError(
+            "Restaurant image uploads are disabled for ephemeral eval accounts and unconfigured production environments.",
+            code="IMAGE_UPLOAD_FORBIDDEN",
+        )
     rid = restaurant_id.strip().upper()
     restaurant = db.get(Restaurant, rid)
     if restaurant is None:
@@ -129,7 +136,8 @@ async def upload_restaurant_image(
 
     restaurant.image_url = f"/uploads/restaurants/{safe_name}"
     restaurant.image_source = "owner_upload"
-    restaurant.image_attribution = f"Uploaded by authenticated account {current_user.email}"
+    # Never expose uploader email addresses publicly in restaurant metadata.
+    restaurant.image_attribution = "Uploaded by verified account"
     db.commit()
     return CatalogService(db).get_restaurant(current_user, rid)
 

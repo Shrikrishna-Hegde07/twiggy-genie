@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "dev-only-insecure-secret-change-me-in-production-32bytes"
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 1440
+    # Gate restaurant image uploads (never allow anonymous/eval mutation in production)
+    allow_demo_image_upload: bool = False
 
     # Eval token endpoint
     eval_token_enabled: bool = True
@@ -84,6 +86,22 @@ class Settings(BaseSettings):
             if value.startswith("postgresql://") and "+psycopg" not in value:
                 return "postgresql+psycopg://" + value[len("postgresql://") :]
         return value
+
+    @model_validator(mode="after")
+    def validate_production_secrets(self) -> "Settings":
+        if self.environment.lower() == "production":
+            insecure = (
+                "dev-only-insecure-secret",
+                "replace-with-a-strong-random-secret",
+                "changeme",
+            )
+            if len(self.jwt_secret_key.strip()) < 32 or any(
+                marker in self.jwt_secret_key.lower() for marker in insecure
+            ):
+                raise ValueError(
+                    "JWT_SECRET_KEY must be a strong random secret (>= 32 chars) in production."
+                )
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

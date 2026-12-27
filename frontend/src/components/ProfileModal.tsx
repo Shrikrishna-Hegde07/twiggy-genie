@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LifeBuoy, LogOut, MapPin, Trash2 } from "lucide-react";
 import { api } from "../api/client";
 import { CITIES } from "../lib/media";
@@ -15,33 +15,64 @@ interface ProfileViewProps {
 const DIETS: DietType[] = ["veg", "jain", "eggetarian", "nonveg"];
 const ALLERGENS = ["peanut", "dairy", "gluten", "soy", "egg", "shellfish", "tree_nut"];
 
-export function ProfileView({ token, profile, onUpdated, onLogout, onOpenSupport }: ProfileViewProps) {
+export function ProfileView({
+  token,
+  profile,
+  onUpdated,
+  onLogout,
+  onOpenSupport,
+}: ProfileViewProps) {
+  const [fullName, setFullName] = useState(profile.full_name);
   const [diet, setDiet] = useState<DietType>(profile.diet);
   const [city, setCity] = useState(profile.city);
   const [budget, setBudget] = useState(profile.default_budget || 500);
   const [allergens, setAllergens] = useState<string[]>(profile.allergens);
   const [addrLabel, setAddrLabel] = useState("Home");
   const [addrLine, setAddrLine] = useState("");
+  const [addrArea, setAddrArea] = useState("");
+  const [addrPincode, setAddrPincode] = useState("");
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  // Sync local form fields if profile changes externally (e.g. header city selector)
+  useEffect(() => {
+    setFullName(profile.full_name);
+    setDiet(profile.diet);
+    setCity(profile.city);
+    setBudget(profile.default_budget || 500);
+    setAllergens(profile.allergens);
+  }, [profile]);
 
   const toggleAllergen = (a: string) =>
     setAllergens((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]));
 
   const saveProfile = async () => {
+    const cleanName = fullName.trim();
+    if (cleanName.length < 2) {
+      setMsg({ type: "err", text: "Please enter a full name (at least 2 characters)." });
+      return;
+    }
+    if (!Number.isFinite(budget) || budget < 50) {
+      setMsg({ type: "err", text: "Default budget must be at least ₹50." });
+      return;
+    }
     setSaving(true);
     setMsg(null);
     try {
       const updated = await api.updateProfile(token, {
+        full_name: cleanName,
         diet,
         city,
-        default_budget: budget,
+        default_budget: Math.round(budget),
         allergens,
       });
       onUpdated(updated);
-      setMsg("Preferences saved and applied immediately to MCP guardrails.");
+      setMsg({
+        type: "ok",
+        text: "Profile & safety preferences saved and applied immediately to MCP guardrails.",
+      });
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Save failed");
+      setMsg({ type: "err", text: e instanceof Error ? e.message : "Failed to save preferences." });
     } finally {
       setSaving(false);
     }
@@ -53,24 +84,42 @@ export function ProfileView({ token, profile, onUpdated, onLogout, onOpenSupport
     setMsg(null);
     try {
       await api.addAddress(token, {
-        label: addrLabel || "Home",
-        line1: addrLine,
+        label: addrLabel.trim() || "Home",
+        line1: addrLine.trim(),
+        area: addrArea.trim() || undefined,
         city,
+        pincode: addrPincode.trim() || undefined,
         is_default: true,
       });
       const fresh = await api.getProfile(token);
       onUpdated(fresh);
       setAddrLine("");
-      setMsg("Address saved (honestly marked unverified — no geocoding claimed).");
+      setAddrArea("");
+      setAddrPincode("");
+      setMsg({
+        type: "ok",
+        text: "Address saved (honestly marked unverified — no geocoding claimed).",
+      });
+    } catch (e) {
+      setMsg({ type: "err", text: e instanceof Error ? e.message : "Failed to add address." });
     } finally {
       setSaving(false);
     }
   };
 
   const delAddr = async (id: string) => {
-    await api.deleteAddress(token, id);
-    const fresh = await api.getProfile(token);
-    onUpdated(fresh);
+    setSaving(true);
+    setMsg(null);
+    try {
+      await api.deleteAddress(token, id);
+      const fresh = await api.getProfile(token);
+      onUpdated(fresh);
+      setMsg({ type: "ok", text: "Address removed." });
+    } catch (e) {
+      setMsg({ type: "err", text: e instanceof Error ? e.message : "Failed to delete address." });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -118,6 +167,33 @@ export function ProfileView({ token, profile, onUpdated, onLogout, onOpenSupport
       </div>
 
       <div className="tg-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
+              Full Name
+            </label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full rounded-xl border px-3 py-2.5 text-sm"
+              style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--text)" }}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
+              Email (account ID)
+            </label>
+            <input
+              type="email"
+              value={profile.email}
+              disabled
+              className="w-full rounded-xl border px-3 py-2.5 text-sm opacity-70 cursor-not-allowed"
+              style={{ backgroundColor: "var(--surface-muted)", borderColor: "var(--border)", color: "var(--text-secondary)" }}
+            />
+          </div>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
@@ -201,8 +277,12 @@ export function ProfileView({ token, profile, onUpdated, onLogout, onOpenSupport
         </button>
 
         {msg && (
-          <p className="text-xs font-semibold" style={{ color: "var(--mint-text)" }}>
-            {msg}
+          <p
+            role="status"
+            className="text-xs font-semibold"
+            style={{ color: msg.type === "ok" ? "var(--mint-text)" : "var(--danger)" }}
+          >
+            {msg.text}
           </p>
         )}
       </div>
@@ -226,7 +306,9 @@ export function ProfileView({ token, profile, onUpdated, onLogout, onOpenSupport
                 <div className="flex items-center gap-2 min-w-0">
                   <MapPin className="h-4 w-4 shrink-0" style={{ color: "var(--primary)" }} />
                   <span className="truncate" style={{ color: "var(--text)" }}>
-                    <strong>{a.label}:</strong> {a.line1} ({a.city})
+                    <strong>{a.label}:</strong> {a.line1}
+                    {a.area ? `, ${a.area}` : ""} ({a.city}
+                    {a.pincode ? ` ${a.pincode}` : ""})
                   </span>
                   <span
                     className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
@@ -237,8 +319,10 @@ export function ProfileView({ token, profile, onUpdated, onLogout, onOpenSupport
                 </div>
                 <button
                   type="button"
+                  disabled={saving}
                   onClick={() => delAddr(a.id)}
                   aria-label="Delete address"
+                  className="disabled:opacity-40"
                   style={{ color: "var(--danger)" }}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -248,26 +332,40 @@ export function ProfileView({ token, profile, onUpdated, onLogout, onOpenSupport
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row gap-2 pt-2">
+        <div className="grid gap-2 pt-2 sm:grid-cols-12">
           <input
             value={addrLabel}
             onChange={(e) => setAddrLabel(e.target.value)}
             placeholder="Label (Home)"
-            className="sm:w-28 rounded-xl border px-3 py-2 text-xs"
+            className="sm:col-span-3 rounded-xl border px-3 py-2 text-xs"
             style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--text)" }}
           />
           <input
             value={addrLine}
             onChange={(e) => setAddrLine(e.target.value)}
             placeholder="Street address"
-            className="flex-1 rounded-xl border px-3 py-2 text-xs"
+            className="sm:col-span-9 rounded-xl border px-3 py-2 text-xs"
+            style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--text)" }}
+          />
+          <input
+            value={addrArea}
+            onChange={(e) => setAddrArea(e.target.value)}
+            placeholder="Area / Locality (optional)"
+            className="sm:col-span-5 rounded-xl border px-3 py-2 text-xs"
+            style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--text)" }}
+          />
+          <input
+            value={addrPincode}
+            onChange={(e) => setAddrPincode(e.target.value)}
+            placeholder="Pincode (optional)"
+            className="sm:col-span-3 rounded-xl border px-3 py-2 text-xs tabular-nums"
             style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--text)" }}
           />
           <button
             type="button"
             disabled={saving || !addrLine.trim()}
             onClick={addAddr}
-            className="tg-btn-primary rounded-xl px-4 py-2 text-xs font-bold"
+            className="tg-btn-primary sm:col-span-4 rounded-xl px-4 py-2 text-xs font-bold"
           >
             Add Address
           </button>

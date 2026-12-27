@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -47,6 +47,11 @@ export function CartContent({
   const hasItems = Boolean(cart && cart.items.length > 0);
   const activePreview =
     preview && cart && preview.cart_version === cart.version ? preview : null;
+
+  useEffect(() => {
+    setHighValueChecked(false);
+    setBudgetChecked(false);
+  }, [activePreview?.confirmation_id]);
   const needsHV = Boolean(activePreview?.requires_high_value_approval);
   const needsBudget = Boolean(activePreview?.requires_budget_override_approval);
   const canConfirm =

@@ -63,7 +63,7 @@ function renderMarkdown(text: string) {
       return (
         <div
           key={i}
-          className="grid grid-cols-4 gap-2 border-b py-1 text-[11px] font-medium tabular-nums"
+          className="grid grid-cols-5 gap-2 border-b py-1 text-[11px] font-medium tabular-nums"
           style={{ borderColor: "var(--border-subtle)", color: "var(--text-secondary)" }}
         >
           {cells.slice(0, 4).map((cell, ci) => (

@@ -1,3 +1,5 @@
+import { resolveMediaUrl } from "../api/client";
+
 // Curated, genuinely licensed real food photography sourced from Wikimedia Commons
 // (CC0 / CC BY / CC BY-SA / Public Domain — full attribution in /images/ATTRIBUTION.json).
 // Note: Fictional dataset records do not contain restaurant-uploaded venue photos;
@@ -100,7 +102,8 @@ export function getRestaurantImage(
   cuisine: string,
   explicitUrl?: string | null
 ): string {
-  if (explicitUrl) return explicitUrl;
+  const resolved = resolveMediaUrl(explicitUrl);
+  if (resolved) return resolved;
   return CUISINE_IMAGE_MAP[cuisine.trim().toLowerCase()] || "/images/hero-feast-real.jpg";
 }
 
@@ -109,7 +112,8 @@ export function getDishImage(
   cuisineFallback = "",
   explicitUrl?: string | null
 ): string {
-  if (explicitUrl) return explicitUrl;
+  const resolved = resolveMediaUrl(explicitUrl);
+  if (resolved) return resolved;
   const baseName = dishName.split(" (")[0].trim();
   const slug = slugify(baseName);
   if (slug) return `/images/dishes/${slug}.jpg`;

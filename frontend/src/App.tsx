@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Flame, RotateCcw, ShieldCheck, Sparkles, Star } from "lucide-react";
-import { api, streamChat } from "./api/client";
+import { ApiError, api, setUnauthorizedHandler, streamChat } from "./api/client";
 import { AuthModal } from "./components/AuthModal";
 import { CartContent, CartDrawer } from "./components/CartDrawer";
 import { CheckoutPage } from "./components/CheckoutPage";
@@ -115,6 +115,11 @@ export function App() {
   const [safeOnly, setSafeOnly] = useState(false);
   const [sortMode, setSortMode] = useState<"rating" | "eta" | "price">("rating");
   const [maxPriceBand, setMaxPriceBand] = useState<number | null>(null);
+  const [minRating, setMinRating] = useState<number | null>(null);
+  const [maxEtaMinutes, setMaxEtaMinutes] = useState<number | null>(null);
+  const [maxBudget, setMaxBudget] = useState<number | null>(null);
+  const [backendError, setBackendError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
 
   const [menu, setMenu] = useState<MenuResponse | null>(null);
   const [menuLoading, setMenuLoading] = useState(false);
@@ -216,7 +221,38 @@ export function App() {
     setConversations(convs);
     setCart(crt);
     setOrders(ords);
+    setBackendError(null);
   }, []);
+
+  const clearSessionState = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    setToken(null);
+    setProfile(null);
+    setConversations([]);
+    setActiveConvId(null);
+    setMessages([]);
+    setCart(null);
+    setPreview(null);
+    setOrders([]);
+    setRestaurants([]);
+    setMenu(null);
+    setMenuError(null);
+    setActiveRestaurantId(null);
+    setLastConfirmedOrder(null);
+    setSupportDraft(null);
+    setCartDrawerOpen(false);
+    setBackendError(null);
+  }, []);
+
+  // Centralized 401 handler for expired/invalid JWTs during ANY active API or SSE call
+  useEffect(() => {
+    setUnauthorizedHandler((err) => {
+      clearSessionState();
+      setShowAuthModal(true);
+      notify(err.message || "Your session expired. Please sign in again.");
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [clearSessionState, notify]);
 
   // Boot session
   useEffect(() => {
@@ -228,18 +264,27 @@ export function App() {
         if (!active) return;
         setProfile(prof);
         setSelectedCity(prof.city);
+        setBackendError(null);
         return refreshCore(token);
       })
-      .catch(() => {
+      .catch((err) => {
         if (!active) return;
-        localStorage.removeItem(TOKEN_KEY);
-        setToken(null);
-        setProfile(null);
+        if (err instanceof ApiError && err.isUnauthorized) {
+          clearSessionState();
+          setShowAuthModal(true);
+          return;
+        }
+        // Keep token intact on transient network failure so user can retry without losing session
+        setBackendError(
+          err instanceof Error
+            ? err.message
+            : "Unable to reach the Twiggy Genie backend."
+        );
       });
     return () => {
       active = false;
     };
-  }, [token, refreshCore]);
+  }, [token, refreshCore, clearSessionState, retryTick]);
 
   // Fetch real restaurants whenever city/filters/auth change
   useEffect(() => {
@@ -252,15 +297,26 @@ export function App() {
         cuisine: cuisineFilter || undefined,
         query: view === "search" ? searchQuery || undefined : undefined,
         only_open: onlyOpen,
+        min_rating: minRating || undefined,
         max_price_band: maxPriceBand || undefined,
+        max_budget: maxBudget || undefined,
+        max_eta_minutes: maxEtaMinutes || undefined,
         respect_user_constraints: safeOnly,
         limit: 40,
       })
       .then((rows) => {
-        if (active) setRestaurants(rows);
+        if (!active) return;
+        setRestaurants(rows);
+        setBackendError(null);
       })
-      .catch(() => {
-        if (active) setRestaurants([]);
+      .catch((err) => {
+        if (!active) return;
+        setRestaurants([]);
+        if (err instanceof ApiError && err.isNetworkError) {
+          setBackendError(err.message);
+        } else {
+          notify(err instanceof Error ? err.message : "Could not load restaurants.");
+        }
       })
       .finally(() => {
         if (active) setRestaurantsLoading(false);
@@ -268,7 +324,21 @@ export function App() {
     return () => {
       active = false;
     };
-  }, [token, selectedCity, cuisineFilter, searchQuery, view, onlyOpen, maxPriceBand, safeOnly]);
+  }, [
+    token,
+    selectedCity,
+    cuisineFilter,
+    searchQuery,
+    view,
+    onlyOpen,
+    minRating,
+    maxPriceBand,
+    maxBudget,
+    maxEtaMinutes,
+    safeOnly,
+    retryTick,
+    notify,
+  ]);
 
   // Fetch restaurant menu when viewing restaurant details
   useEffect(() => {
@@ -378,26 +448,24 @@ export function App() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken(null);
-    setProfile(null);
-    setConversations([]);
-    setMessages([]);
-    setCart(null);
-    setPreview(null);
-    setOrders([]);
-    setRestaurants([]);
+    clearSessionState();
     navigate("welcome");
   };
 
   const handleCityChange = async (nextCity: string) => {
+    const previousCity = selectedCity;
     setSelectedCity(nextCity);
     if (token && profile) {
       try {
         const updated = await api.updateProfile(token, { city: nextCity });
         setProfile(updated);
-      } catch {
-        // Keep local city selection
+      } catch (err) {
+        setSelectedCity(previousCity);
+        notify(
+          err instanceof Error
+            ? err.message
+            : "Could not save city change to your profile."
+        );
       }
     }
   };
@@ -442,6 +510,8 @@ export function App() {
       setCart(await api.clearCart(token));
       setPreview(null);
       notify("Cart cleared");
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Could not clear cart");
     } finally {
       setBusyCart(false);
     }
@@ -484,6 +554,9 @@ export function App() {
     setOrdersLoading(true);
     try {
       setOrders(await api.listOrders(token));
+      setBackendError(null);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Could not refresh orders");
     } finally {
       setOrdersLoading(false);
     }
@@ -503,9 +576,13 @@ export function App() {
   // Conversation & SSE chat handlers
   const handleSelectConversation = async (id: string) => {
     if (!token) return;
-    const detail = await api.getConversation(token, id);
-    setActiveConvId(detail.id);
-    setMessages(detail.messages);
+    try {
+      const detail = await api.getConversation(token, id);
+      setActiveConvId(detail.id);
+      setMessages(detail.messages);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Could not open conversation");
+    }
   };
 
   const handleNewChat = () => {
@@ -516,9 +593,13 @@ export function App() {
 
   const handleDeleteConversation = async (id: string) => {
     if (!token) return;
-    await api.deleteConversation(token, id);
-    if (activeConvId === id) handleNewChat();
-    setConversations(await api.listConversations(token));
+    try {
+      await api.deleteConversation(token, id);
+      if (activeConvId === id) handleNewChat();
+      setConversations(await api.listConversations(token));
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Could not delete conversation");
+    }
   };
 
   const handleSendMessage = async (text: string) => {
@@ -689,6 +770,27 @@ export function App() {
           onOpenAuth={() => setShowAuthModal(true)}
         />
         <main className="flex-1">
+          {backendError && (
+            <div
+              role="alert"
+              className="mx-auto mt-4 max-w-4xl rounded-2xl border px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2"
+              style={{
+                backgroundColor: "var(--danger-soft)",
+                borderColor: "var(--danger)",
+                color: "var(--danger)",
+              }}
+            >
+              <span className="font-semibold">{backendError}</span>
+              <button
+                type="button"
+                onClick={() => setRetryTick((t) => t + 1)}
+                className="rounded-full border px-3 py-1 font-bold"
+                style={{ borderColor: "var(--danger)", backgroundColor: "var(--surface)" }}
+              >
+                Retry connection
+              </button>
+            </div>
+          )}
           <WelcomeChoice onSelect={handleWelcomeSelect} currentMode={entryMode} />
         </main>
         <Footer onNavigate={() => setShowAuthModal(true)} />
@@ -722,6 +824,34 @@ export function App() {
       />
 
       <div className="flex-1">
+        {backendError && (
+          <div
+            role="alert"
+            className="mx-auto mt-3 max-w-7xl px-4 sm:px-6"
+          >
+            <div
+              className="rounded-2xl border px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2"
+              style={{
+                backgroundColor: "var(--danger-soft)",
+                borderColor: "var(--danger)",
+                color: "var(--danger)",
+              }}
+            >
+              <span className="font-semibold">{backendError}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setRetryTick((t) => t + 1);
+                  if (token) refreshCore(token).catch(() => {});
+                }}
+                className="rounded-full border px-3 py-1 font-bold"
+                style={{ borderColor: "var(--danger)", backgroundColor: "var(--surface)" }}
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        )}
         {/* ==================== WELCOME / ENTRY SELECTION ==================== */}
         {view === "welcome" && (
           <WelcomeChoice onSelect={handleWelcomeSelect} currentMode={entryMode} />
@@ -990,14 +1120,61 @@ export function App() {
                 Budget (₹)
               </button>
 
-              {cuisineFilter && (
+              <button
+                type="button"
+                onClick={() => setMinRating((p) => (p === 4.2 ? null : 4.2))}
+                className="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition"
+                style={{
+                  backgroundColor: minRating === 4.2 ? "var(--amber-soft)" : "var(--surface)",
+                  borderColor: minRating === 4.2 ? "var(--amber)" : "var(--border)",
+                  color: minRating === 4.2 ? "var(--amber)" : "var(--text-secondary)",
+                }}
+              >
+                Rating 4.2+
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMaxEtaMinutes((p) => (p === 35 ? null : 35))}
+                className="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition"
+                style={{
+                  backgroundColor: maxEtaMinutes === 35 ? "var(--mint-soft)" : "var(--surface)",
+                  borderColor: maxEtaMinutes === 35 ? "var(--mint)" : "var(--border)",
+                  color: maxEtaMinutes === 35 ? "var(--mint-text)" : "var(--text-secondary)",
+                }}
+              >
+                Under 35 min
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMaxBudget((p) => (p === 300 ? null : 300))}
+                className="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition"
+                style={{
+                  backgroundColor: maxBudget === 300 ? "var(--amber-soft)" : "var(--surface)",
+                  borderColor: maxBudget === 300 ? "var(--amber)" : "var(--border)",
+                  color: maxBudget === 300 ? "var(--amber)" : "var(--text-secondary)",
+                }}
+              >
+                Dishes ≤ ₹300
+              </button>
+
+              {(cuisineFilter || onlyOpen || safeOnly || maxPriceBand || minRating || maxEtaMinutes || maxBudget) && (
                 <button
                   type="button"
-                  onClick={() => setCuisineFilter("")}
+                  onClick={() => {
+                    setCuisineFilter("");
+                    setOnlyOpen(false);
+                    setSafeOnly(false);
+                    setMaxPriceBand(null);
+                    setMinRating(null);
+                    setMaxEtaMinutes(null);
+                    setMaxBudget(null);
+                  }}
                   className="text-xs font-bold underline ml-1"
                   style={{ color: "var(--primary)" }}
                 >
-                  Clear ({cuisineFilter})
+                  Clear filters
                 </button>
               )}
             </div>

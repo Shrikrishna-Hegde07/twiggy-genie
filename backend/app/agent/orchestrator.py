@@ -272,7 +272,18 @@ async def stream_agent_turn(
     mode = "llm" if settings.llm_enabled else "deterministic_fallback"
     yield _sse_event("meta", {"conversation_id": conversation.id, "mode": mode})
 
-    conv, assistant_msg, result, bridge = await run_agent_turn(db, user, message, conversation=conversation)
+    try:
+        conv, assistant_msg, result, bridge = await run_agent_turn(db, user, message, conversation=conversation)
+    except Exception as exc:
+        logger.exception("Genie stream turn failed: %s", type(exc).__name__)
+        yield _sse_event(
+            "error",
+            {
+                "code": "AGENT_ERROR",
+                "message": "Genie encountered an unexpected error while processing your request. Please retry.",
+            },
+        )
+        return
 
     # Stream readable tool trace events (redacted of secrets/tokens)
     for entry in bridge.trace:

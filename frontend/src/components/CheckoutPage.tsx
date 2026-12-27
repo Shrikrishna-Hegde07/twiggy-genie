@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -30,6 +30,14 @@ export function CheckoutPage({
   const [hvOk, setHvOk] = useState(false);
   const [budgetOk, setBudgetOk] = useState(false);
 
+  const activePreview =
+    preview && cart && preview.cart_version === cart.version ? preview : null;
+
+  useEffect(() => {
+    setHvOk(false);
+    setBudgetOk(false);
+  }, [activePreview?.confirmation_id]);
+
   if (!cart || cart.items.length === 0) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center space-y-3">
@@ -44,8 +52,6 @@ export function CheckoutPage({
     );
   }
 
-  const activePreview =
-    preview && preview.cart_version === cart.version ? preview : null;
   const needsHV = Boolean(activePreview?.requires_high_value_approval);
   const needsBudget = Boolean(activePreview?.requires_budget_override_approval);
   const readyToPlace =

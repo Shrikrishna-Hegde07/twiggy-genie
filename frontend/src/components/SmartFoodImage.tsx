@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { UtensilsCrossed } from "lucide-react";
 
 interface SmartFoodImageProps {
@@ -23,6 +23,10 @@ export function SmartFoodImage({
   priority = false,
 }: SmartFoodImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   return (
     <div

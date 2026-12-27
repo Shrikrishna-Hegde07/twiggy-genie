@@ -43,6 +43,7 @@ export function OrderTracker({
 }: OrderTrackerProps) {
   const [liveOrderId, setLiveOrderId] = useState<string | null>(null);
   const [streamConnected, setStreamConnected] = useState(false);
+  const [streamError, setStreamError] = useState<string | null>(null);
 
   // Subscribe via REAL authenticated SSE to the most recent active order
   const activeOrder = orders.find(
@@ -54,18 +55,33 @@ export function OrderTracker({
     if (!token || !activeId) {
       setStreamConnected(false);
       setLiveOrderId(null);
+      setStreamError(null);
       return;
     }
     const controller = new AbortController();
     setLiveOrderId(activeId);
-    setStreamConnected(true);
+    setStreamConnected(false);
+    setStreamError(null);
     subscribeOrderStream(
       token,
       activeId,
       (updated) => onOrderUpdated(updated),
-      controller.signal
+      controller.signal,
+      {
+        onOpen: () => {
+          if (!controller.signal.aborted) setStreamConnected(true);
+        },
+        onError: (err) => {
+          if (!controller.signal.aborted) {
+            setStreamConnected(false);
+            setStreamError(err.message);
+          }
+        },
+      }
     )
-      .catch(() => {})
+      .catch(() => {
+        if (!controller.signal.aborted) setStreamConnected(false);
+      })
       .finally(() => {
         if (!controller.signal.aborted) setStreamConnected(false);
       });
@@ -91,6 +107,15 @@ export function OrderTracker({
               >
                 <Radio className="h-3 w-3 animate-pulse" />
                 Live SSE ({liveOrderId})
+              </span>
+            )}
+            {!streamConnected && streamError && (
+              <span
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+                style={{ backgroundColor: "var(--amber-soft)", color: "var(--amber)" }}
+                title={streamError}
+              >
+                Polling fallback (SSE unavailable)
               </span>
             )}
           </p>
