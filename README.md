@@ -333,7 +333,14 @@ Full analysis including the **genuine initial failure (`34/40 = 85.0%`) → root
 ### Neon PostgreSQL + Any Container Host (Railway / Fly.io / Cloud Run)
 Set `DATABASE_URL` to your Neon connection string (`sslmode=require`), set a strong `JWT_SECRET_KEY`, and deploy `backend/Dockerfile` (`start.sh` automatically runs `alembic upgrade head`, idempotent seed, and seed verification before booting `uvicorn`).
 
-> **Deployment status note:** Deployment manifests (`Dockerfile`, `docker-compose.yml`, `render.yaml`, `nginx.conf`) are committed and locally built/verified; no public cloud deployment URL is claimed until deployed to a live cloud account.
+> **Live Production Deployment (Vercel Services + Neon PostgreSQL):**
+> - **Web App (Incognito-ready, no auth wall):** https://twiggy-genie-alpha-sand.vercel.app
+> - **Public MCP Endpoint (Streamable HTTP, Bearer JWT):** `https://twiggy-genie-alpha-sand.vercel.app/mcp`
+> - **Health / Readiness:** `/health` (`ok`), `/ready` (`ready`, `120` restaurants, `3,000` dishes on Neon PostgreSQL)
+> - **Eval Token Endpoint:** `POST https://twiggy-genie-alpha-sand.vercel.app/api/eval/token`
+> - **Live Verified Results:** `15/15` adversarial `/mcp` tests passed over public HTTPS (`exact_8_tools=True`), `17/17` live browser images loaded (`0` broken, `0` console errors), live `/api/chat/stream`, order placement, `/api/support/tickets`, and `/api/orders/{id}/stream` SSE all passed with `0` runtime errors.
+>
+> Docker Compose (`docker-compose.yml`), `Dockerfile`s, `nginx.conf`, and `render.yaml` are also included for alternate self-hosted or Render deployments.
 
 ---
 

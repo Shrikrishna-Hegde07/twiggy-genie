@@ -3,7 +3,15 @@
 **Date:** 2026-12-27  
 **Branch:** `main` (verified from `88066ee`; local hardening patches applied for Phases 6–14)  
 **Repository:** `https://github.com/Shrikrishna-Hegde07/twiggy-genie`  
-**Overall Verdict:** **Locally Verified & Deployment-Ready (Conditional)** — all core backend, MCP, guardrail, frontend, shared-cart, order-lifecycle, support, responsiveness, and security invariants pass locally. **Two items are honestly incomplete before declaring full live production readiness:** (1) live cloud deployment & HTTPS `/mcp` verification (deferred by instruction), and (2) live-API evaluation with a real `LLM_API_KEY` (no key configured locally).
+**Overall Verdict:** **LIVE & VERIFIED ON VERCEL + NEON POSTGRESQL** — deployed at **https://twiggy-genie-alpha-sand.vercel.app** (MCP: `https://twiggy-genie-alpha-sand.vercel.app/mcp`). All core backend, MCP, guardrail, frontend, shared-cart, order-lifecycle, support, responsiveness, security, and live production HTTPS checks pass (`15/15` live adversarial `/mcp` over HTTPS, `0` Vercel runtime errors). *Only remaining optional item:* supplying a live `LLM_API_KEY` if you want vendor-LLM evaluation numbers beyond `deterministic_fallback` (`40/40`, `$0.00`).
+
+### Live Production Verification Summary (2026-12-27)
+- **Live URL:** `https://twiggy-genie-alpha-sand.vercel.app` (Vercel Services: React/Vite SPA + Python 3.12 FastAPI + Neon PostgreSQL `frosty-feather-46298690`)
+- **`GET /health`:** `200 OK`, `environment: production`, exact 8 MCP tools
+- **`GET /ready`:** `200 OK`, `database: connected`, `restaurants: 120`, `dishes: 3000`, `seeded: true`
+- **Public HTTPS `/mcp` adversarial suite (`run_adversarial_mcp.py`):** **15/15 passed**, `exact_8_tools=True`
+- **Real Postgres bug caught & fixed during live verification:** `FOR UPDATE cannot be applied to the nullable side of an outer join` in `backend/app/repositories/orders.py` — fixed with `with_for_update(of=Cart)` / `with_for_update(of=Order)` (commit `3fa9cf1`).
+- **Live E2E & incognito browser check:** `17/17` real images loaded (`0` broken), `0` console exceptions, `0` failed requests, `/api/chat/stream` SSE OK, `POST /api/orders` OK, `/api/support/tickets` OK, `/api/orders/{id}/stream` SSE OK, **0 Vercel runtime error logs**.
 
 ---
 

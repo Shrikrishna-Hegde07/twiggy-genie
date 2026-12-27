@@ -50,3 +50,6 @@ desktop.ini
 _tmp_extract/
 tmp/
 .neon
+
+.vercel
+.env*
