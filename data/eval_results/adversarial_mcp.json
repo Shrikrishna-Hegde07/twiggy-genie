@@ -1,7 +1,7 @@
 {
-  "timestamp_utc": "2026-12-27T06:41:45.337759+00:00",
-  "target_url": "http://127.0.0.1:8000",
-  "mcp_endpoint": "http://127.0.0.1:8000/mcp",
+  "timestamp_utc": "2026-12-27T09:01:00.886987+00:00",
+  "target_url": "https://twiggy-genie-alpha-sand.vercel.app",
+  "mcp_endpoint": "https://twiggy-genie-alpha-sand.vercel.app/mcp",
   "advertised_tools": [
     "search_restaurants",
     "get_menu",
@@ -132,7 +132,7 @@
       "expected_code": "CONFIRMATION_EXPIRED",
       "actual_code": "CONFIRMATION_EXPIRED",
       "order_created": false,
-      "detail": "cid=conf_UH6QGaGGQR5..."
+      "detail": "cid=conf_fFc5GfX4aTS..."
     },
     {
       "scenario": 14,
