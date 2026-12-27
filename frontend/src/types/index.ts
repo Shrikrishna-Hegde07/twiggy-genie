@@ -1,13 +1,21 @@
 export type DietType = "veg" | "jain" | "eggetarian" | "nonveg";
 export type ThemeMode = "light" | "dark" | "system";
 export type AppView =
+  | "welcome"
   | "home"
   | "explore"
   | "search"
   | "genie"
   | "restaurant"
+  | "cart"
+  | "checkout"
+  | "confirmation"
   | "orders"
-  | "profile";
+  | "profile"
+  | "preferences"
+  | "settings";
+
+export type EntryMode = "genie" | "explore";
 
 export interface Address {
   id: string;
@@ -69,6 +77,8 @@ export interface RestaurantSummary {
   eta?: ETABreakdown | null;
   image_url?: string | null;
   cover_image_url?: string | null;
+  image_source?: string | null;
+  image_attribution?: string | null;
 }
 
 export interface Dish {
@@ -89,6 +99,8 @@ export interface Dish {
   safety_status: "SAFE" | "BLOCKED" | "UNVERIFIED";
   safety_warnings: string[];
   image_url?: string | null;
+  image_source?: string | null;
+  image_attribution?: string | null;
 }
 
 export interface MenuResponse {

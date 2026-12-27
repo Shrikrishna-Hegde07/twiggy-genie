@@ -8,6 +8,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 from app.api import auth_router, chat_router, commerce_router, health_router
 from app.config import get_settings
@@ -79,6 +81,11 @@ def create_app() -> FastAPI:
 
     # Mount authenticated Streamable HTTP MCP server at /mcp (no 307 redirects)
     app.router.routes.append(AuthenticatedMCPRoute())
+
+    # Serve optional validated restaurant-owner uploaded images
+    uploads_dir = Path(__file__).resolve().parents[1] / "uploads"
+    uploads_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 
     return app
 

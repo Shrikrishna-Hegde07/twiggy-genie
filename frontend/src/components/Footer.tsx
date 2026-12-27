@@ -29,10 +29,11 @@ export function Footer({ onNavigate }: FooterProps) {
               Order
             </h4>
             <ul className="space-y-1.5" style={{ color: "var(--text-secondary)" }}>
-              <li><button type="button" onClick={() => onNavigate("home")} className="hover:underline">Home (AI Concierge)</button></li>
+              <li><button type="button" onClick={() => onNavigate("welcome")} className="hover:underline">Choose Mode (Genie / Manual)</button></li>
               <li><button type="button" onClick={() => onNavigate("explore")} className="hover:underline">Explore Restaurants</button></li>
               <li><button type="button" onClick={() => onNavigate("search")} className="hover:underline">Search Dishes</button></li>
               <li><button type="button" onClick={() => onNavigate("orders")} className="hover:underline">Track My Orders</button></li>
+              <li><button type="button" onClick={() => onNavigate("settings")} className="hover:underline">Settings &amp; Photo Credits</button></li>
             </ul>
           </div>
 

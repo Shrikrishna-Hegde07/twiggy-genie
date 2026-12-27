@@ -40,6 +40,10 @@ class Restaurant(Base):
     is_open: Mapped[bool] = mapped_column(Boolean, nullable=False, index=True, default=True)
     price_band: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
     injection_flagged: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Optional image metadata (never breaks dataset IDs or claims unverified ownership).
+    image_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    image_source: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    image_attribution: Mapped[str | None] = mapped_column(String(300), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
 
     dishes: Mapped[list[Dish]] = relationship(
@@ -71,6 +75,10 @@ class Dish(Base):
     prep_minutes: Mapped[int] = mapped_column(Integer, nullable=False)
     rating: Mapped[float] = mapped_column(Float, nullable=False)
     is_available: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Optional image metadata mapped per dish name or owner upload.
+    image_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    image_source: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    image_attribution: Mapped[str | None] = mapped_column(String(300), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
 
     restaurant: Mapped[Restaurant] = relationship(back_populates="dishes")

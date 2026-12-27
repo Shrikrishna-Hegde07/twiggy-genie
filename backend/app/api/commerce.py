@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, Query, UploadFile
 from sqlalchemy.orm import Session
 
+import uuid
+from pathlib import Path
+
 from app.auth import get_current_user
+from app.core import GuardrailViolationError, NotFoundError
 from app.database import get_db
-from app.models import User
+from app.models import Restaurant, User
 from app.schemas import (
     CancelOrderRequest,
     CartAddItemRequest,
@@ -63,6 +67,68 @@ def get_restaurant(
     db: Session = Depends(get_db),
 ) -> RestaurantSummaryOut:
     return CatalogService(db).get_restaurant(current_user, restaurant_id)
+
+
+_UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads" / "restaurants"
+_ALLOWED_IMAGE_MIMES = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+}
+_MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def _validate_image_magic(content: bytes, mime: str) -> bool:
+    if mime == "image/jpeg":
+        return content[:3] == b"\xff\xd8\xff"
+    if mime == "image/png":
+        return content[:8] == b"\x89PNG\r\n\x1a\n"
+    if mime == "image/webp":
+        return content[:4] == b"RIFF" and content[8:12] == b"WEBP"
+    return False
+
+
+@router.post("/restaurants/{restaurant_id}/image", response_model=RestaurantSummaryOut)
+async def upload_restaurant_image(
+    restaurant_id: str,
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> RestaurantSummaryOut:
+    """Optional authenticated restaurant image upload (validates type, magic bytes, size <= 5MB)."""
+    rid = restaurant_id.strip().upper()
+    restaurant = db.get(Restaurant, rid)
+    if restaurant is None:
+        raise NotFoundError(f"Restaurant '{rid}' not found.", code="RESTAURANT_NOT_FOUND")
+
+    mime = (file.content_type or "").lower()
+    if mime not in _ALLOWED_IMAGE_MIMES:
+        raise GuardrailViolationError(
+            "INVALID_IMAGE_TYPE",
+            "Only JPEG, PNG, and WebP images are permitted.",
+        )
+    content = await file.read()
+    if not content or len(content) > _MAX_UPLOAD_BYTES:
+        raise GuardrailViolationError(
+            "INVALID_IMAGE_SIZE",
+            "Image file must be non-empty and at most 5 MB.",
+        )
+    if not _validate_image_magic(content, mime):
+        raise GuardrailViolationError(
+            "INVALID_IMAGE_CONTENT",
+            "File content does not match the declared image format.",
+        )
+
+    _UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    safe_name = f"{rid}_{uuid.uuid4().hex[:12]}{_ALLOWED_IMAGE_MIMES[mime]}"
+    target = _UPLOAD_DIR / safe_name
+    target.write_bytes(content)
+
+    restaurant.image_url = f"/uploads/restaurants/{safe_name}"
+    restaurant.image_source = "owner_upload"
+    restaurant.image_attribution = f"Uploaded by authenticated account {current_user.email}"
+    db.commit()
+    return CatalogService(db).get_restaurant(current_user, rid)
 
 
 @router.get("/restaurants/{restaurant_id}/menu", response_model=MenuResponseOut)

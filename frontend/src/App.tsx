@@ -3,23 +3,29 @@ import { ArrowRight, Flame, RotateCcw, ShieldCheck, Sparkles, Star } from "lucid
 import { api, streamChat } from "./api/client";
 import { AuthModal } from "./components/AuthModal";
 import { CartContent, CartDrawer } from "./components/CartDrawer";
+import { CheckoutPage } from "./components/CheckoutPage";
 import { FoodCategory } from "./components/FoodCategory";
 import { Footer } from "./components/Footer";
 import { GenieChat } from "./components/GenieChat";
 import { Header } from "./components/Header";
 import { MobileNavigation } from "./components/MobileNavigation";
+import { OrderConfirmationPage } from "./components/OrderConfirmationPage";
 import { OrderTracker } from "./components/OrderTracker";
 import { ProfileView } from "./components/ProfileModal";
 import { RestaurantCard } from "./components/RestaurantCard";
 import { RestaurantDetails } from "./components/RestaurantDetails";
 import { SearchBar } from "./components/SearchBar";
+import { SettingsPage } from "./components/SettingsPage";
 import { SmartFoodImage } from "./components/SmartFoodImage";
+import { WelcomeChoice } from "./components/WelcomeChoice";
 import { HERO_IMAGE } from "./lib/media";
 import type {
   AppView,
   Cart,
   ChatMessage,
   ConversationSummary,
+  Dish,
+  EntryMode,
   MenuResponse,
   Order,
   OrderPreview,
@@ -32,6 +38,8 @@ import type {
 
 const TOKEN_KEY = "twiggy_genie_token";
 const THEME_KEY = "twiggy_genie_theme";
+const ENTRY_MODE_KEY = "twiggy_genie_entry_mode";
+const RECENT_VIEWED_KEY = "twiggy_genie_recently_viewed";
 
 function applyTheme(mode: ThemeMode) {
   const prefersDark =
@@ -41,15 +49,35 @@ function applyTheme(mode: ThemeMode) {
   document.documentElement.style.colorScheme = isDark ? "dark" : "light";
 }
 
-function parseHash(): { view: AppView; restaurantId: string | null } {
+function getSavedEntryMode(): EntryMode | null {
+  const raw = localStorage.getItem(ENTRY_MODE_KEY);
+  return raw === "genie" || raw === "explore" ? raw : null;
+}
+
+function parseHash(): { view: AppView | null; restaurantId: string | null } {
   const raw = window.location.hash.replace(/^#/, "").trim();
   if (raw.startsWith("restaurant/")) {
     return { view: "restaurant", restaurantId: raw.slice("restaurant/".length) || null };
   }
-  if (["home", "explore", "search", "genie", "orders", "profile"].includes(raw)) {
+  if (
+    [
+      "welcome",
+      "home",
+      "explore",
+      "search",
+      "genie",
+      "cart",
+      "checkout",
+      "confirmation",
+      "orders",
+      "profile",
+      "preferences",
+      "settings",
+    ].includes(raw)
+  ) {
     return { view: raw as AppView, restaurantId: null };
   }
-  return { view: "home", restaurantId: null };
+  return { view: null, restaurantId: null };
 }
 
 export function App() {
@@ -58,17 +86,24 @@ export function App() {
     const saved = localStorage.getItem(THEME_KEY);
     return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
   });
+  const [entryMode, setEntryMode] = useState<EntryMode | null>(() => getSavedEntryMode());
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [selectedCity, setSelectedCity] = useState("Bengaluru");
 
-  // Navigation
+  // Navigation: first-time users without saved preference land on "welcome"!
   const initialRoute = useMemo(() => parseHash(), []);
-  const [view, setView] = useState<AppView>(initialRoute.view);
+  const [view, setView] = useState<AppView>(() => {
+    if (initialRoute.view) return initialRoute.view;
+    const savedMode = getSavedEntryMode();
+    if (savedMode === "genie") return "genie";
+    if (savedMode === "explore") return "home";
+    return "welcome";
+  });
   const [activeRestaurantId, setActiveRestaurantId] = useState<string | null>(
     initialRoute.restaurantId
   );
 
-  // Commerce & discovery state
+  // Commerce & discovery state (ONE shared backend system for both modes!)
   const [restaurants, setRestaurants] = useState<RestaurantSummary[]>([]);
   const [restaurantsLoading, setRestaurantsLoading] = useState(false);
   const [cuisineFilter, setCuisineFilter] = useState("");
@@ -89,6 +124,16 @@ export function App() {
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [lastConfirmedOrder, setLastConfirmedOrder] = useState<Order | null>(null);
+
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(RECENT_VIEWED_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Chat state
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
@@ -105,7 +150,7 @@ export function App() {
     setTimeout(() => setToast((cur) => (cur === text ? null : cur)), 3600);
   }, []);
 
-  // Theme persistence + OS preference listener
+  // Theme persistence + OS listener
   useEffect(() => {
     applyTheme(theme);
     localStorage.setItem(THEME_KEY, theme);
@@ -133,12 +178,30 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       const parsed = parseHash();
-      setView(parsed.view);
-      setActiveRestaurantId(parsed.restaurantId);
+      if (parsed.view) {
+        setView(parsed.view);
+        setActiveRestaurantId(parsed.restaurantId);
+      }
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  const handleEntryModeChange = useCallback((mode: EntryMode | null) => {
+    setEntryMode(mode);
+    if (mode) localStorage.setItem(ENTRY_MODE_KEY, mode);
+    else localStorage.removeItem(ENTRY_MODE_KEY);
+  }, []);
+
+  const handleWelcomeSelect = (mode: EntryMode) => {
+    handleEntryModeChange(mode);
+    if (!token) {
+      setShowAuthModal(true);
+      return;
+    }
+    navigate(mode === "genie" ? "genie" : "home");
+    notify(mode === "genie" ? "Opened Genie AI mode (saved as default)" : "Opened Explore mode (saved as default)");
+  };
 
   const refreshCore = useCallback(async (tok: string) => {
     const [convs, crt, ords] = await Promise.all([
@@ -212,7 +275,14 @@ export function App() {
     api
       .getMenu(token, activeRestaurantId)
       .then((data) => {
-        if (active) setMenu(data);
+        if (active) {
+          setMenu(data);
+          setRecentlyViewedIds((prev) => {
+            const next = [activeRestaurantId, ...prev.filter((x) => x !== activeRestaurantId)].slice(0, 6);
+            localStorage.setItem(RECENT_VIEWED_KEY, JSON.stringify(next));
+            return next;
+          });
+        }
       })
       .catch((err) => {
         if (active) setMenuError(err instanceof Error ? err.message : "Failed to load menu");
@@ -249,6 +319,14 @@ export function App() {
     return copy;
   }, [restaurants, sortMode]);
 
+  const recentlyViewedRestaurants = useMemo(() => {
+    const byId = new Map(restaurants.map((r) => [r.id, r]));
+    return recentlyViewedIds
+      .map((id) => byId.get(id))
+      .filter((x): x is RestaurantSummary => Boolean(x))
+      .slice(0, 4);
+  }, [recentlyViewedIds, restaurants]);
+
   const recentlyOrderedItems = useMemo(() => {
     const seen = new Set<string>();
     const list: { dish_id: string; dish_name: string; restaurant_id: string; restaurant_name: string }[] = [];
@@ -278,6 +356,10 @@ export function App() {
     setActiveConvId(null);
     setPreview(null);
     setShowAuthModal(false);
+    const saved = getSavedEntryMode();
+    if (saved === "genie") navigate("genie");
+    else if (saved === "explore") navigate("home");
+    else navigate("welcome");
     notify(`Signed in as ${user.full_name}`);
   };
 
@@ -291,7 +373,7 @@ export function App() {
     setPreview(null);
     setOrders([]);
     setRestaurants([]);
-    navigate("home");
+    navigate("welcome");
   };
 
   const handleCityChange = async (nextCity: string) => {
@@ -306,7 +388,7 @@ export function App() {
     }
   };
 
-  // Cart handlers (shared across manual browsing AND Genie AI!)
+  // Shared Cart handlers (both manual browsing AND Genie AI read/write this exact cart!)
   const handleAddDish = async (dishId: string) => {
     if (!token) {
       setShowAuthModal(true);
@@ -371,9 +453,10 @@ export function App() {
     try {
       const order = await api.placeOrder(token, preview.confirmation_id, hvOk, budgetOk);
       setPreview(null);
+      setLastConfirmedOrder(order);
       setCartDrawerOpen(false);
       await refreshCore(token);
-      navigate("orders");
+      navigate("confirmation");
       notify(`Order ${order.order_id} placed!`);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Order placement failed");
@@ -497,6 +580,7 @@ export function App() {
           if (payload.preview) setPreview(payload.preview);
           if (payload.order) {
             setPreview(null);
+            setLastConfirmedOrder(payload.order);
             notify(`Order ${payload.order.order_id}: ${payload.order.status}`);
           }
           setMessages((prev) =>
@@ -551,17 +635,34 @@ export function App() {
     navigate("genie");
     setTimeout(() => {
       handleSendMessage(`Show me safe dishes from ${restaurantName} (${restaurantId})`);
-    }, 60);
+    }, 80);
+  };
+
+  const handleAskGenieAboutDish = (dish: Dish, restaurantName: string) => {
+    navigate("genie");
+    setTimeout(() => {
+      handleSendMessage(
+        `Check if ${dish.name} from ${restaurantName} is safe for my allergens and suggest a cheaper or less spicy alternative if needed.`
+      );
+    }, 80);
+  };
+
+  const handleAskGenieReviewCart = () => {
+    setCartDrawerOpen(false);
+    navigate("genie");
+    setTimeout(() => {
+      handleSendMessage("View my cart and check my current items for safety and budget");
+    }, 80);
   };
 
   const cartCount = cart?.item_count || 0;
 
-  // Show sleek Auth onboarding if not signed in
+  // Unauthenticated Welcome Experience ("What would you like to do today?")
   if (!token || !profile) {
     return (
-      <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--bg)" }}>
+      <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}>
         <Header
-          view="home"
+          view="welcome"
           city={selectedCity}
           profile={null}
           cartCount={0}
@@ -573,55 +674,10 @@ export function App() {
           onOpenCart={() => setShowAuthModal(true)}
           onOpenAuth={() => setShowAuthModal(true)}
         />
-        <main className="mx-auto max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-14">
-          <div className="grid gap-8 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-6 space-y-5">
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
-                style={{ backgroundColor: "var(--mint-soft)", color: "var(--mint-text)" }}
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                AI-First Food Ordering over MCP
-              </span>
-              <h1
-                className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]"
-                style={{ color: "var(--text)" }}
-              >
-                Tell us what you crave.{" "}
-                <span style={{ color: "var(--primary)" }}>Genie finds it, checks it</span>{" "}
-                and gets it ready.
-              </h1>
-              <p className="text-sm sm:text-base leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                Twiggy Genie pairs conversational AI ordering with backend dietary, allergen, budget, and single-use confirmation guardrails across 120 restaurants and 3,000 dishes in 6 Indian cities.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowAuthModal(true)}
-                  className="tg-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold"
-                >
-                  <Sparkles className="h-4 w-4" />
-                  Start Ordering with Genie
-                </button>
-              </div>
-              <div className="pt-2">
-                <FoodCategory selectedCuisine="" onSelect={() => setShowAuthModal(true)} />
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="tg-card overflow-hidden rounded-3xl">
-                <SmartFoodImage
-                  src={HERO_IMAGE}
-                  alt="Indian feast spread with biryani, dosa, paneer tikka and fresh chutneys"
-                  aspectClass="aspect-[16/10]"
-                  priority
-                  className="w-full"
-                />
-              </div>
-            </div>
-          </div>
+        <main className="flex-1">
+          <WelcomeChoice onSelect={handleWelcomeSelect} currentMode={entryMode} />
         </main>
+        <Footer onNavigate={() => setShowAuthModal(true)} />
         {showAuthModal && (
           <AuthModal
             onAuthenticated={handleAuthenticated}
@@ -652,39 +708,76 @@ export function App() {
       />
 
       <div className="flex-1">
-        {/* ==================== HOME (AI-FIRST!) ==================== */}
+        {/* ==================== WELCOME / ENTRY SELECTION ==================== */}
+        {view === "welcome" && (
+          <WelcomeChoice onSelect={handleWelcomeSelect} currentMode={entryMode} />
+        )}
+
+        {/* ==================== HOME (BALANCED DISCOVERY + GENIE ENTRY) ==================== */}
         {view === "home" && (
-          <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 space-y-10 pb-24 lg:pb-8">
-            {/* Compact AI-First Hero */}
-            <section className="grid gap-5 lg:grid-cols-12 items-center">
-              <div className="lg:col-span-8 space-y-2.5">
+          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-10 pb-24 lg:pb-8">
+            {/* Hero banner with BOTH paths equally accessible */}
+            <section className="grid gap-6 lg:grid-cols-12 items-center">
+              <div className="lg:col-span-7 space-y-4">
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold"
                   style={{ backgroundColor: "var(--mint-soft)", color: "var(--mint-text)" }}
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  Your AI food ordering companion · {profile.diet} profile
+                  {selectedCity} · {profile.diet} profile
                   {profile.allergens.length > 0 ? ` · blocking ${profile.allergens.join(", ")}` : ""}
                 </span>
-                <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-                  Tell us what you crave.{" "}
-                  <span style={{ color: "var(--primary)" }}>Genie finds it, checks it</span>{" "}
-                  and gets it ready for your approval.
+                <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
+                  Your food, your way.{" "}
+                  <span style={{ color: "var(--primary)" }}>Explore manually</span> or ask Genie.
                 </h1>
-                <p className="text-xs sm:text-sm max-w-2xl" style={{ color: "var(--text-secondary)" }}>
-                  Every suggestion, cart edit, and safety check runs through the live authenticated MCP server (
+                <p className="text-xs sm:text-sm max-w-xl leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                  Browse 120 restaurants and 3,000 dishes with individual dish photography, or let Genie find, safety-check, and prepare your cart over{" "}
                   <code className="rounded px-1.5 py-0.5 font-mono text-[11px]" style={{ backgroundColor: "var(--surface-muted)", color: "var(--text)" }}>
                     /mcp
                   </code>
-                  ).
+                  .
                 </p>
+
+                <SearchBar
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  onSubmit={() => navigate("search")}
+                  placeholder="Search biryani, dosa, paneer, or restaurant…"
+                  className="max-w-xl"
+                />
+
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => navigate("genie")}
+                    className="tg-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    Order with Genie
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("explore")}
+                    className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-extrabold transition"
+                    style={{
+                      backgroundColor: "var(--surface)",
+                      borderColor: "var(--border)",
+                      color: "var(--text)",
+                    }}
+                  >
+                    Explore Restaurants
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
-              <div className="hidden lg:block lg:col-span-4">
+
+              <div className="lg:col-span-5">
                 <div className="tg-card overflow-hidden rounded-3xl">
                   <SmartFoodImage
                     src={HERO_IMAGE}
-                    alt="Twiggy Genie curated Indian food spread"
-                    aspectClass="aspect-[16/9]"
+                    alt="Real Indian food feast spread"
+                    aspectClass="aspect-[16/10]"
                     priority
                     className="w-full"
                   />
@@ -692,37 +785,7 @@ export function App() {
               </div>
             </section>
 
-            {/* Primary Centerpiece: Embedded Genie AI + Live Cart Preview */}
-            <section className="grid gap-5 xl:grid-cols-12 items-start">
-              <div className="xl:col-span-8 min-w-0">
-                <GenieChat
-                  mode="embedded"
-                  messages={messages}
-                  streaming={streaming}
-                  userCity={selectedCity}
-                  userDiet={profile.diet}
-                  userAllergens={profile.allergens}
-                  onSend={handleSendMessage}
-                  onQuickAddDish={handleAddDish}
-                  onOpenRestaurant={openRestaurant}
-                />
-              </div>
-
-              <div className="hidden xl:block xl:col-span-4 sticky top-20 h-[560px] rounded-3xl overflow-hidden border" style={{ borderColor: "var(--border)", boxShadow: "var(--shadow-xs)" }}>
-                <CartContent
-                  cart={cart}
-                  preview={preview}
-                  busy={busyCart}
-                  onUpdateQty={handleUpdateQty}
-                  onClearCart={handleClearCart}
-                  onPreviewOrder={handlePreviewOrder}
-                  onPlaceOrder={handlePlaceOrder}
-                  onOpenRestaurant={openRestaurant}
-                />
-              </div>
-            </section>
-
-            {/* Secondary Discovery: Food Categories */}
+            {/* Food Categories */}
             <section className="space-y-3.5">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-lg sm:text-xl font-extrabold">
@@ -738,24 +801,32 @@ export function App() {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <FoodCategory
-                selectedCuisine={cuisineFilter}
-                onSelect={handleCategorySelect}
-              />
+              <FoodCategory selectedCuisine={cuisineFilter} onSelect={handleCategorySelect} />
             </section>
 
-            {/* Recently Ordered (when available) */}
+            {/* Recently Viewed Restaurants */}
+            {recentlyViewedRestaurants.length > 0 && (
+              <section className="space-y-3.5">
+                <h2 className="font-display text-lg sm:text-xl font-extrabold">
+                  Recently viewed
+                </h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {recentlyViewedRestaurants.map((r) => (
+                    <RestaurantCard key={r.id} restaurant={r} onOpen={openRestaurant} compact />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Recently Ordered Items */}
             {recentlyOrderedItems.length > 0 && (
               <section className="space-y-3.5">
                 <h2 className="font-display text-lg sm:text-xl font-extrabold">
-                  Recently ordered
+                  Order again
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {recentlyOrderedItems.map((item) => (
-                    <div
-                      key={item.dish_id}
-                      className="tg-card flex items-center justify-between gap-3 rounded-2xl p-3.5"
-                    >
+                    <div key={item.dish_id} className="tg-card flex items-center justify-between gap-3 rounded-2xl p-3.5">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold">{item.dish_name}</p>
                         <p className="truncate text-xs" style={{ color: "var(--text-secondary)" }}>
@@ -777,7 +848,7 @@ export function App() {
               </section>
             )}
 
-            {/* Top-Rated Open Restaurants in Selected City */}
+            {/* Featured / Top-Rated Restaurants */}
             <section className="space-y-3.5">
               <div className="flex items-center justify-between">
                 <div>
@@ -785,7 +856,7 @@ export function App() {
                     Top-rated in {selectedCity}
                   </h2>
                   <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-                    Live data from the seeded dataset with real Haversine delivery ETAs
+                    Real licensed cuisine photography · Live Haversine ETAs &amp; safe-dish counts
                   </p>
                 </div>
                 <button
@@ -827,17 +898,16 @@ export function App() {
                   Explore {selectedCity}
                 </h1>
                 <p className="text-xs sm:text-sm" style={{ color: "var(--text-secondary)" }}>
-                  {sortedRestaurants.length} restaurant{sortedRestaurants.length === 1 ? "" : "s"} · Click any card for live menu, spice &amp; allergen checks
+                  {sortedRestaurants.length} restaurant{sortedRestaurants.length === 1 ? "" : "s"} · Click any card for live menu &amp; dish photography
                 </p>
               </div>
-
               <button
                 type="button"
                 onClick={() => navigate("genie")}
                 className="tg-btn-primary inline-flex self-start items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                Let Genie pick for me
+                Ask Genie to pick
               </button>
             </div>
 
@@ -913,7 +983,7 @@ export function App() {
                   className="text-xs font-bold underline ml-1"
                   style={{ color: "var(--primary)" }}
                 >
-                  Clear cuisine ({cuisineFilter})
+                  Clear ({cuisineFilter})
                 </button>
               )}
             </div>
@@ -925,10 +995,7 @@ export function App() {
                 ))}
               </div>
             ) : sortedRestaurants.length === 0 ? (
-              <div
-                className="rounded-3xl border border-dashed p-12 text-center space-y-2"
-                style={{ borderColor: "var(--border)" }}
-              >
+              <div className="rounded-3xl border border-dashed p-12 text-center space-y-2" style={{ borderColor: "var(--border)" }}>
                 <p className="text-sm font-bold">No matching restaurants in {selectedCity}</p>
                 <p className="text-xs" style={{ color: "var(--text-muted)" }}>
                   Try clearing filters or ask Genie for safe alternatives.
@@ -963,7 +1030,7 @@ export function App() {
                 onClick={() => {
                   const q = searchQuery.trim();
                   navigate("genie");
-                  if (q) setTimeout(() => handleSendMessage(q), 60);
+                  if (q) setTimeout(() => handleSendMessage(q), 80);
                 }}
                 className="tg-btn-primary inline-flex items-center justify-center gap-1.5 rounded-2xl px-5 py-2.5 text-xs font-extrabold shrink-0"
               >
@@ -1000,10 +1067,7 @@ export function App() {
                 onDeleteConversation={handleDeleteConversation}
               />
             </div>
-            <div
-              className="hidden xl:block xl:col-span-3 h-[calc(100dvh-4rem)] border-l"
-              style={{ borderColor: "var(--border)" }}
-            >
+            <div className="hidden xl:block xl:col-span-3 h-[calc(100dvh-4rem)] border-l" style={{ borderColor: "var(--border)" }}>
               <CartContent
                 cart={cart}
                 preview={preview}
@@ -1013,6 +1077,8 @@ export function App() {
                 onPreviewOrder={handlePreviewOrder}
                 onPlaceOrder={handlePlaceOrder}
                 onOpenRestaurant={openRestaurant}
+                onGoToCheckout={() => navigate("checkout")}
+                onAskGenieReviewCart={handleAskGenieReviewCart}
               />
             </div>
           </div>
@@ -1031,11 +1097,57 @@ export function App() {
               onAddDish={handleAddDish}
               onUpdateQty={handleUpdateQty}
               onAskGenieAboutRestaurant={handleAskGenieAboutRestaurant}
+              onAskGenieAboutDish={handleAskGenieAboutDish}
             />
           </div>
         )}
 
-        {/* ==================== ORDER TRACKER ==================== */}
+        {/* ==================== DEDICATED CART PAGE ==================== */}
+        {view === "cart" && (
+          <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 pb-24 lg:pb-8">
+            <div className="tg-card rounded-3xl overflow-hidden">
+              <CartContent
+                cart={cart}
+                preview={preview}
+                busy={busyCart}
+                onUpdateQty={handleUpdateQty}
+                onClearCart={handleClearCart}
+                onPreviewOrder={handlePreviewOrder}
+                onPlaceOrder={handlePlaceOrder}
+                onOpenRestaurant={openRestaurant}
+                onGoToCheckout={() => navigate("checkout")}
+                onAskGenieReviewCart={handleAskGenieReviewCart}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* ==================== DEDICATED CHECKOUT PAGE ==================== */}
+        {view === "checkout" && (
+          <div className="pb-24 lg:pb-8">
+            <CheckoutPage
+              cart={cart}
+              preview={preview}
+              busy={busyCart}
+              onBackToCart={() => navigate("cart")}
+              onGeneratePreview={handlePreviewOrder}
+              onConfirmOrder={handlePlaceOrder}
+            />
+          </div>
+        )}
+
+        {/* ==================== ORDER CONFIRMATION PAGE ==================== */}
+        {view === "confirmation" && (
+          <div className="pb-24 lg:pb-8">
+            <OrderConfirmationPage
+              order={lastConfirmedOrder}
+              onTrackOrders={() => navigate("orders")}
+              onOrderMore={() => navigate(entryMode === "genie" ? "genie" : "explore")}
+            />
+          </div>
+        )}
+
+        {/* ==================== ORDER TRACKER & HISTORY ==================== */}
         {view === "orders" && (
           <div className="pb-24 lg:pb-8">
             <OrderTracker
@@ -1043,13 +1155,13 @@ export function App() {
               loading={ordersLoading}
               onRefresh={handleRefreshOrders}
               onCancel={handleCancelOrder}
-              onStartOrdering={() => navigate("home")}
+              onStartOrdering={() => navigate(entryMode === "genie" ? "genie" : "explore")}
             />
           </div>
         )}
 
-        {/* ==================== PROFILE ==================== */}
-        {view === "profile" && (
+        {/* ==================== PROFILE & PREFERENCES ==================== */}
+        {(view === "profile" || view === "preferences") && (
           <div className="pb-24 lg:pb-8">
             <ProfileView
               token={token}
@@ -1062,17 +1174,30 @@ export function App() {
             />
           </div>
         )}
+
+        {/* ==================== SETTINGS ==================== */}
+        {view === "settings" && (
+          <div className="pb-24 lg:pb-8">
+            <SettingsPage
+              theme={theme}
+              entryMode={entryMode}
+              onThemeChange={setTheme}
+              onEntryModeChange={handleEntryModeChange}
+              onOpenWelcome={() => navigate("welcome")}
+              onLogout={handleLogout}
+            />
+          </div>
+        )}
       </div>
 
-      {/* Footer shown on scrollable browsing pages */}
       {view !== "genie" && <Footer onNavigate={(v) => navigate(v)} />}
 
-      {/* Floating Genie Button on secondary browsing views */}
-      {view !== "home" && view !== "genie" && (
+      {/* Floating Ask Genie button across manual browsing views */}
+      {view !== "genie" && view !== "welcome" && (
         <button
           type="button"
           onClick={() => navigate("genie")}
-          aria-label="Open Genie AI assistant"
+          aria-label="Ask Genie AI assistant"
           className="tg-btn-primary fixed bottom-20 right-4 z-30 lg:bottom-6 lg:right-6 inline-flex items-center gap-2 rounded-full px-4 py-3 text-xs font-extrabold shadow-lg"
         >
           <Sparkles className="h-4 w-4" />
@@ -1080,7 +1205,6 @@ export function App() {
         </button>
       )}
 
-      {/* Mobile Bottom Navigation */}
       <MobileNavigation
         view={view}
         cartCount={cartCount}
@@ -1089,7 +1213,6 @@ export function App() {
         onOpenCart={() => setCartDrawerOpen(true)}
       />
 
-      {/* Slide-over Cart Drawer (all screen sizes on demand) */}
       <CartDrawer
         open={cartDrawerOpen}
         onClose={() => setCartDrawerOpen(false)}
@@ -1104,6 +1227,11 @@ export function App() {
           setCartDrawerOpen(false);
           openRestaurant(rid);
         }}
+        onGoToCheckout={() => {
+          setCartDrawerOpen(false);
+          navigate("checkout");
+        }}
+        onAskGenieReviewCart={handleAskGenieReviewCart}
       />
 
       {showAuthModal && (

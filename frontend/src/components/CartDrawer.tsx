@@ -8,6 +8,7 @@ import {
   Plus,
   ShieldAlert,
   ShoppingBag,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -23,6 +24,8 @@ interface CartContentProps {
   onPlaceOrder: (highValueOk: boolean, budgetOk: boolean) => void;
   onClose?: () => void;
   onOpenRestaurant?: (restaurantId: string) => void;
+  onGoToCheckout?: () => void;
+  onAskGenieReviewCart?: () => void;
 }
 
 export function CartContent({
@@ -35,6 +38,8 @@ export function CartContent({
   onPlaceOrder,
   onClose,
   onOpenRestaurant,
+  onGoToCheckout,
+  onAskGenieReviewCart,
 }: CartContentProps) {
   const [highValueChecked, setHighValueChecked] = useState(false);
   const [budgetChecked, setBudgetChecked] = useState(false);
@@ -404,10 +409,34 @@ export function CartContent({
       {/* Footer CTA */}
       {hasItems && (
         <div
-          className="border-t p-4 safe-bottom"
+          className="border-t p-4 safe-bottom space-y-2"
           style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
         >
-          {activePreview ? (
+          {onAskGenieReviewCart && (
+            <button
+              type="button"
+              onClick={onAskGenieReviewCart}
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition hover:opacity-85"
+              style={{
+                backgroundColor: "var(--primary-soft)",
+                borderColor: "var(--primary)",
+                color: "var(--primary)",
+              }}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Ask Genie to check / swap items
+            </button>
+          )}
+          {onGoToCheckout ? (
+            <button
+              type="button"
+              disabled={busy || cart?.restaurant_is_open === false}
+              onClick={onGoToCheckout}
+              className="tg-btn-primary w-full rounded-xl py-3 text-sm font-extrabold"
+            >
+              Proceed to Checkout · ₹{cart?.total}
+            </button>
+          ) : activePreview ? (
             <button
               type="button"
               disabled={busy || !canConfirm}

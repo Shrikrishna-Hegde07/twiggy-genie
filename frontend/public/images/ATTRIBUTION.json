@@ -1,0 +1,852 @@
+{
+  "source": "Wikimedia Commons (CC0 / CC BY / CC BY-SA / Public Domain)",
+  "venue_verified": false,
+  "note": "Real licensed photographs representing each dish/cuisine. Dataset records are fictional and do not include restaurant-uploaded venue photos.",
+  "hero": {
+    "path": "/images/hero-feast-real.jpg",
+    "title": "File:South Indian Thali Cropped.jpg",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/South_Indian_Thali_Cropped.jpg/960px-South_Indian_Thali_Cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source_url": "https://commons.wikimedia.org/wiki/File:South_Indian_Thali_Cropped.jpg",
+    "mime": "image/jpeg",
+    "width": 2567,
+    "height": 1583,
+    "license": "CC BY 2.0",
+    "artist": "Tracy Hunter"
+  },
+  "categories": {
+    "Biryani": {
+      "path": "/images/categories/biryani.jpg",
+      "title": "File:Chicken Dum Biryani from Hyderabadi Zaiqa.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Chicken_Dum_Biryani_from_Hyderabadi_Zaiqa.jpg/960px-Chicken_Dum_Biryani_from_Hyderabadi_Zaiqa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Chicken_Dum_Biryani_from_Hyderabadi_Zaiqa.jpg",
+      "mime": "image/jpeg",
+      "width": 1284,
+      "height": 1706,
+      "license": "CC0",
+      "artist": "Nycexploring"
+    },
+    "South Indian": {
+      "path": "/images/categories/south-indian.jpg",
+      "title": "File:Masala Dosa.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Masala_Dosa.jpg/960px-Masala_Dosa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Masala_Dosa.jpg",
+      "mime": "image/jpeg",
+      "width": 2048,
+      "height": 1536,
+      "license": "CC BY-SA 2.0",
+      "artist": "Ramesh NG"
+    },
+    "North Indian": {
+      "path": "/images/categories/north-indian.jpg",
+      "title": "File:Butter Naan With Paneer Butter Masala.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Butter_Naan_With_Paneer_Butter_Masala.jpg/960px-Butter_Naan_With_Paneer_Butter_Masala.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Butter_Naan_With_Paneer_Butter_Masala.jpg",
+      "mime": "image/jpeg",
+      "width": 4128,
+      "height": 3096,
+      "license": "CC0",
+      "artist": "K.Sreeram Wiki"
+    },
+    "Chinese": {
+      "path": "/images/categories/chinese.jpg",
+      "title": "File:Chow mein, Mazatlán, 6 de junio de 2023.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Chow_mein%2C_Mazatl%C3%A1n%2C_6_de_junio_de_2023.jpg/960px-Chow_mein%2C_Mazatl%C3%A1n%2C_6_de_junio_de_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Chow_mein,_Mazatl%C3%A1n,_6_de_junio_de_2023.jpg",
+      "mime": "image/jpeg",
+      "width": 2664,
+      "height": 2322,
+      "license": "CC0",
+      "artist": "El Nuevo Doge"
+    },
+    "Street Food": {
+      "path": "/images/categories/street-food.jpg",
+      "title": "File:Samosa with sweet chutney.jpg",
+      "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Samosa_with_sweet_chutney.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Samosa_with_sweet_chutney.jpg",
+      "mime": "image/jpeg",
+      "width": 957,
+      "height": 1280,
+      "license": "CC0",
+      "artist": "Swathi sri srinivasa raghavan"
+    },
+    "Healthy": {
+      "path": "/images/categories/healthy.jpg",
+      "title": "File:Mixed salad with peas, tomato, spinach and corn.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Mixed_salad_with_peas%2C_tomato%2C_spinach_and_corn.jpg/960px-Mixed_salad_with_peas%2C_tomato%2C_spinach_and_corn.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mixed_salad_with_peas,_tomato,_spinach_and_corn.jpg",
+      "mime": "image/jpeg",
+      "width": 4032,
+      "height": 3024,
+      "license": "CC BY-SA 4.0",
+      "artist": "Lauren Stephan"
+    },
+    "Desserts": {
+      "path": "/images/categories/desserts.jpg",
+      "title": "File:Two Indian Bengali sweets, Chhanar Jilipi and Motichur Laddu, photographed in West Bengal, on April 24, 2024.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Two_Indian_Bengali_sweets%2C_Chhanar_Jilipi_and_Motichur_Laddu%2C_photographed_in_West_Bengal%2C_on_April_24%2C_2024.jpg/960px-Two_Indian_Bengali_sweets%2C_Chhanar_Jilipi_and_Motichur_Laddu%2C_photographed_in_West_Bengal%2C_on_April_24%2C_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Two_Indian_Bengali_sweets,_Chhanar_Jilipi_and_Motichur_Laddu,_photographed_in_West_Bengal,_on_April_24,_2024.jpg",
+      "mime": "image/jpeg",
+      "width": 4160,
+      "height": 3120,
+      "license": "CC0",
+      "artist": "Billjones94"
+    },
+    "Seafood": {
+      "path": "/images/categories/seafood.jpg",
+      "title": "File:Betki fish kalia, a fish curry dish popular in West Bengal, India, photographed on December 28, 2023.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Betki_fish_kalia%2C_a_fish_curry_dish_popular_in_West_Bengal%2C_India%2C_photographed_on_December_28%2C_2023.jpg/960px-Betki_fish_kalia%2C_a_fish_curry_dish_popular_in_West_Bengal%2C_India%2C_photographed_on_December_28%2C_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Betki_fish_kalia,_a_fish_curry_dish_popular_in_West_Bengal,_India,_photographed_on_December_28,_2023.jpg",
+      "mime": "image/jpeg",
+      "width": 4160,
+      "height": 3120,
+      "license": "CC0",
+      "artist": "Billjones94"
+    }
+  },
+  "dishes": {
+    "Bhel Puri": {
+      "path": "/images/dishes/bhel-puri.jpg",
+      "title": "File:Bhel Puri Chaat.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Bhel_Puri_Chaat.JPG/960px-Bhel_Puri_Chaat.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bhel_Puri_Chaat.JPG",
+      "mime": "image/jpeg",
+      "width": 4896,
+      "height": 3672,
+      "license": "CC BY-SA 4.0",
+      "artist": "Mdsmds0"
+    },
+    "Chole Bhature": {
+      "path": "/images/dishes/chole-bhature.jpg",
+      "title": "File:Chole Bhature-Noida-UP-SP002.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Chole_Bhature-Noida-UP-SP002.jpg/960px-Chole_Bhature-Noida-UP-SP002.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Chole_Bhature-Noida-UP-SP002.jpg",
+      "mime": "image/jpeg",
+      "width": 5875,
+      "height": 3917,
+      "license": "CC BY-SA 4.0",
+      "artist": "Sutapa Pal"
+    },
+    "Fish Fry": {
+      "path": "/images/dishes/fish-fry.jpg",
+      "title": "File:South-Indian Masala Fish Fry.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/South-Indian_Masala_Fish_Fry.jpg/960px-South-Indian_Masala_Fish_Fry.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:South-Indian_Masala_Fish_Fry.jpg",
+      "mime": "image/jpeg",
+      "width": 5235,
+      "height": 3462,
+      "license": "CC BY-SA 4.0",
+      "artist": "Udaykumar236"
+    },
+    "Hyderabadi Chicken Biryani": {
+      "path": "/images/dishes/hyderabadi-chicken-biryani.jpg",
+      "title": "File:Hyderabadi Chicken Biryani.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Hyderabadi_Chicken_Biryani.jpg/960px-Hyderabadi_Chicken_Biryani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hyderabadi_Chicken_Biryani.jpg",
+      "mime": "image/jpeg",
+      "width": 3888,
+      "height": 2592,
+      "license": "CC BY 2.0",
+      "artist": "Garrett Ziegler from New York, United States"
+    },
+    "Jeera Rice": {
+      "path": "/images/dishes/jeera-rice.jpg",
+      "title": "File:Jeera-rice.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Jeera-rice.JPG/960px-Jeera-rice.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Jeera-rice.JPG",
+      "mime": "image/jpeg",
+      "width": 3072,
+      "height": 1728,
+      "license": "CC BY-SA 2.0",
+      "artist": "Sonia Goyal"
+    },
+    "Kung Pao Chicken": {
+      "path": "/images/dishes/kung-pao-chicken.jpg",
+      "title": "File:Kung Pao Chicken at Yujiayan Restaurant (20230510123120).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Kung_Pao_Chicken_at_Yujiayan_Restaurant_%2820230510123120%29.jpg/960px-Kung_Pao_Chicken_at_Yujiayan_Restaurant_%2820230510123120%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kung_Pao_Chicken_at_Yujiayan_Restaurant_(20230510123120).jpg",
+      "mime": "image/jpeg",
+      "width": 4032,
+      "height": 2688,
+      "license": "CC BY-SA 4.0",
+      "artist": "N509FZ"
+    },
+    "Lemon Rice": {
+      "path": "/images/dishes/lemon-rice.jpg",
+      "title": "File:South Indian Lemon rice.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/South_Indian_Lemon_rice.jpg/960px-South_Indian_Lemon_rice.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:South_Indian_Lemon_rice.jpg",
+      "mime": "image/jpeg",
+      "width": 3264,
+      "height": 2448,
+      "license": "CC BY-SA 4.0",
+      "artist": "Sriraghuveer"
+    },
+    "Masala Dosa": {
+      "path": "/images/dishes/masala-dosa.jpg",
+      "title": "File:Masala dosa and chutney Vada.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Masala_dosa_and_chutney_Vada.jpg/960px-Masala_dosa_and_chutney_Vada.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Masala_dosa_and_chutney_Vada.jpg",
+      "mime": "image/jpeg",
+      "width": 3905,
+      "height": 2800,
+      "license": "CC BY-SA 4.0",
+      "artist": "Manukrishnan80"
+    },
+    "Medu Vada": {
+      "path": "/images/dishes/medu-vada.jpg",
+      "title": "File:Medu Vada with chutnies.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Medu_Vada_with_chutnies.jpg/960px-Medu_Vada_with_chutnies.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Medu_Vada_with_chutnies.jpg",
+      "mime": "image/jpeg",
+      "width": 4160,
+      "height": 3120,
+      "license": "CC BY 2.0",
+      "artist": "Ravi Talwar"
+    },
+    "Mutton Biryani": {
+      "path": "/images/dishes/mutton-biryani.jpg",
+      "title": "File:Lamb Biryani - Biryani House AUD8.50 (3643374430).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Lamb_Biryani_-_Biryani_House_AUD8.50_%283643374430%29.jpg/960px-Lamb_Biryani_-_Biryani_House_AUD8.50_%283643374430%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Lamb_Biryani_-_Biryani_House_AUD8.50_(3643374430).jpg",
+      "mime": "image/jpeg",
+      "width": 2048,
+      "height": 1370,
+      "license": "CC BY-SA 2.0",
+      "artist": "Alpha from Melbourne, Australia"
+    },
+    "Mysore Masala Dosa": {
+      "path": "/images/dishes/mysore-masala-dosa.jpg",
+      "title": "File:Rava Mysore Dosa.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Rava_Mysore_Dosa.jpg/960px-Rava_Mysore_Dosa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rava_Mysore_Dosa.jpg",
+      "mime": "image/jpeg",
+      "width": 3751,
+      "height": 5001,
+      "license": "CC BY-SA 4.0",
+      "artist": "Oleg Yunakov"
+    },
+    "Paneer Butter Masala": {
+      "path": "/images/dishes/paneer-butter-masala.jpg",
+      "title": "File:Paneer Makhani India August 2013.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Paneer_Makhani_India_August_2013.jpg/960px-Paneer_Makhani_India_August_2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Paneer_Makhani_India_August_2013.jpg",
+      "mime": "image/jpeg",
+      "width": 2346,
+      "height": 3128,
+      "license": "CC BY 2.0",
+      "artist": "Divya Kudua"
+    },
+    "Paneer Tikka Salad": {
+      "path": "/images/dishes/paneer-tikka-salad.jpg",
+      "title": "File:Paneer Tikka Shashlik PK012.jpg",
+      "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Paneer_Tikka_Shashlik_PK012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Paneer_Tikka_Shashlik_PK012.jpg",
+      "mime": "image/jpeg",
+      "width": 960,
+      "height": 720,
+      "license": "CC BY-SA 4.0",
+      "artist": "PallaviKhale"
+    },
+    "Pani Puri": {
+      "path": "/images/dishes/pani-puri.jpg",
+      "title": "File:Crispy Pani Puri.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Crispy_Pani_Puri.jpg/960px-Crispy_Pani_Puri.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Crispy_Pani_Puri.jpg",
+      "mime": "image/jpeg",
+      "width": 2592,
+      "height": 1944,
+      "license": "CC BY-SA 4.0",
+      "artist": "Teena Sometimes"
+    },
+    "Peanut Chikki": {
+      "path": "/images/dishes/peanut-chikki.jpg",
+      "title": "File:Peanut Chikki.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Peanut_Chikki.JPG/960px-Peanut_Chikki.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Peanut_Chikki.JPG",
+      "mime": "image/jpeg",
+      "width": 4608,
+      "height": 3456,
+      "license": "CC BY-SA 4.0",
+      "artist": "Zeel Patel"
+    },
+    "Prawn Curry": {
+      "path": "/images/dishes/prawn-curry.jpg",
+      "title": "File:Shrimp masala made with jumbo prawns.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Shrimp_masala_made_with_jumbo_prawns.jpg/960px-Shrimp_masala_made_with_jumbo_prawns.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Shrimp_masala_made_with_jumbo_prawns.jpg",
+      "mime": "image/jpeg",
+      "width": 1280,
+      "height": 960,
+      "license": "Public domain",
+      "artist": "Jon Sullivan"
+    },
+    "Rava Upma": {
+      "path": "/images/dishes/rava-upma.jpg",
+      "title": "File:Upma South India.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Upma_South_India.JPG/960px-Upma_South_India.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Upma_South_India.JPG",
+      "mime": "image/jpeg",
+      "width": 4608,
+      "height": 3072,
+      "license": "CC BY-SA 4.0",
+      "artist": "Intodustin"
+    },
+    "Schezwan Fried Rice": {
+      "path": "/images/dishes/schezwan-fried-rice.jpg",
+      "title": "File:Schezwan Egg Fried Rice with raitha 03.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Schezwan_Egg_Fried_Rice_with_raitha_03.jpg/960px-Schezwan_Egg_Fried_Rice_with_raitha_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Schezwan_Egg_Fried_Rice_with_raitha_03.jpg",
+      "mime": "image/jpeg",
+      "width": 5184,
+      "height": 3456,
+      "license": "CC BY-SA 4.0",
+      "artist": "Nandhinikandhasamy"
+    },
+    "Sprouts Chaat": {
+      "path": "/images/dishes/sprouts-chaat.jpg",
+      "title": "File:Sprouted Moong Salad.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Sprouted_Moong_Salad.JPG/960px-Sprouted_Moong_Salad.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Sprouted_Moong_Salad.JPG",
+      "mime": "image/jpeg",
+      "width": 2448,
+      "height": 2448,
+      "license": "CC BY-SA 4.0",
+      "artist": "Abhijit Patil"
+    },
+    "Vada Pav": {
+      "path": "/images/dishes/vada-pav.jpg",
+      "title": "File:Vada Pav with Fresh green coriander and mint Chutney and Garlic chutney.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Vada_Pav_with_Fresh_green_coriander_and_mint_Chutney_and_Garlic_chutney.jpg/960px-Vada_Pav_with_Fresh_green_coriander_and_mint_Chutney_and_Garlic_chutney.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Vada_Pav_with_Fresh_green_coriander_and_mint_Chutney_and_Garlic_chutney.jpg",
+      "mime": "image/jpeg",
+      "width": 3264,
+      "height": 2448,
+      "license": "CC BY-SA 4.0",
+      "artist": "Rainmaker87"
+    },
+    "Aloo Paratha": {
+      "path": "/images/dishes/aloo-paratha.jpg",
+      "title": "File:Aloo gobi paratha - Massachusetts.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Aloo_gobi_paratha_-_Massachusetts.jpg/960px-Aloo_gobi_paratha_-_Massachusetts.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Aloo_gobi_paratha_-_Massachusetts.jpg",
+      "mime": "image/jpeg",
+      "width": 2897,
+      "height": 2897,
+      "license": "CC0",
+      "artist": "Daderot"
+    },
+    "Butter Chicken": {
+      "path": "/images/dishes/butter-chicken.jpg",
+      "title": "File:Butter Chicken, rice, pita, cookie, and glass of water.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Butter_Chicken%2C_rice%2C_pita%2C_cookie%2C_and_glass_of_water.jpg/960px-Butter_Chicken%2C_rice%2C_pita%2C_cookie%2C_and_glass_of_water.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Butter_Chicken,_rice,_pita,_cookie,_and_glass_of_water.jpg",
+      "mime": "image/jpeg",
+      "width": 4000,
+      "height": 3000,
+      "license": "CC0",
+      "artist": "TechnoKittyCat"
+    },
+    "Chettinad Chicken": {
+      "path": "/images/dishes/chettinad-chicken.jpg",
+      "title": "File:CHICKEN CHETTINAD - Mini Madras 2026-03-13.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/CHICKEN_CHETTINAD_-_Mini_Madras_2026-03-13.jpg/960px-CHICKEN_CHETTINAD_-_Mini_Madras_2026-03-13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:CHICKEN_CHETTINAD_-_Mini_Madras_2026-03-13.jpg",
+      "mime": "image/jpeg",
+      "width": 8160,
+      "height": 6144,
+      "license": "CC0",
+      "artist": "Andy Li"
+    },
+    "Chicken Kathi Roll": {
+      "path": "/images/dishes/chicken-kathi-roll.jpg",
+      "title": "File:Kathi Roll.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Kathi_Roll.jpg/960px-Kathi_Roll.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kathi_Roll.jpg",
+      "mime": "image/jpeg",
+      "width": 2448,
+      "height": 3264,
+      "license": "CC BY-SA 4.0",
+      "artist": "Amanwiki308"
+    },
+    "Chilli Paneer": {
+      "path": "/images/dishes/chilli-paneer.jpg",
+      "title": "File:Paneer Chilli, Bengaluru (2026) 02.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Paneer_Chilli%2C_Bengaluru_%282026%29_02.jpg/960px-Paneer_Chilli%2C_Bengaluru_%282026%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Paneer_Chilli,_Bengaluru_(2026)_02.jpg",
+      "mime": "image/jpeg",
+      "width": 4080,
+      "height": 3072,
+      "license": "CC BY-SA 4.0",
+      "artist": "Gpkp"
+    },
+    "Chocolate Brownie": {
+      "path": "/images/dishes/chocolate-brownie.jpg",
+      "title": "File:Chocolate Brownie Fudge Cake - Costa Coffee 2026-11-01.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Chocolate_Brownie_Fudge_Cake_-_Costa_Coffee_2026-11-01.jpg/960px-Chocolate_Brownie_Fudge_Cake_-_Costa_Coffee_2026-11-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Chocolate_Brownie_Fudge_Cake_-_Costa_Coffee_2026-11-01.jpg",
+      "mime": "image/jpeg",
+      "width": 8160,
+      "height": 6144,
+      "license": "CC0",
+      "artist": "Andy Li"
+    },
+    "Crab Masala": {
+      "path": "/images/dishes/crab-masala.jpg",
+      "title": "File:Traditional Crab Curry from Odisha.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Traditional_Crab_Curry_from_Odisha.jpg/960px-Traditional_Crab_Curry_from_Odisha.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Traditional_Crab_Curry_from_Odisha.jpg",
+      "mime": "image/jpeg",
+      "width": 1200,
+      "height": 1600,
+      "license": "CC BY-SA 4.0",
+      "artist": "Oliver5783"
+    },
+    "Dabeli": {
+      "path": "/images/dishes/dabeli.jpg",
+      "title": "File:Kutchi dabeli fillings.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Kutchi_dabeli_fillings.JPG/960px-Kutchi_dabeli_fillings.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kutchi_dabeli_fillings.JPG",
+      "mime": "image/jpeg",
+      "width": 3264,
+      "height": 2448,
+      "license": "CC BY-SA 4.0",
+      "artist": "Jit.roy.chowdhury"
+    },
+    "Dal Makhani": {
+      "path": "/images/dishes/dal-makhani.jpg",
+      "title": "File:Dal Makhani along with Naan.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Dal_Makhani_along_with_Naan.jpg/960px-Dal_Makhani_along_with_Naan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dal_Makhani_along_with_Naan.jpg",
+      "mime": "image/jpeg",
+      "width": 4000,
+      "height": 3000,
+      "license": "CC BY 2.0",
+      "artist": "Barry Pousman from New York, NY"
+    },
+    "Egg Biryani": {
+      "path": "/images/dishes/egg-biryani.jpg",
+      "title": "File:Chicken Biryani with Boiled Egg.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Chicken_Biryani_with_Boiled_Egg.jpg/960px-Chicken_Biryani_with_Boiled_Egg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Chicken_Biryani_with_Boiled_Egg.jpg",
+      "mime": "image/jpeg",
+      "width": 4096,
+      "height": 3072,
+      "license": "CC BY 4.0",
+      "artist": "Dr. Chinchu C."
+    },
+    "Egg Fried Rice": {
+      "path": "/images/dishes/egg-fried-rice.jpg",
+      "title": "File:Dragon Chicken Fried Rice with Half-Boiled Egg.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Dragon_Chicken_Fried_Rice_with_Half-Boiled_Egg.jpg/960px-Dragon_Chicken_Fried_Rice_with_Half-Boiled_Egg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dragon_Chicken_Fried_Rice_with_Half-Boiled_Egg.jpg",
+      "mime": "image/jpeg",
+      "width": 1200,
+      "height": 1214,
+      "license": "CC BY-SA 4.0",
+      "artist": "Sannidhishetty"
+    },
+    "Fruit Custard": {
+      "path": "/images/dishes/fruit-custard.jpg",
+      "title": "File:Fruit Salad 4.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Fruit_Salad_4.jpg/960px-Fruit_Salad_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Fruit_Salad_4.jpg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "license": "CC BY-SA 4.0",
+      "artist": "Gaurav Dhwaj Khadka"
+    },
+    "Grilled Chicken Bowl": {
+      "path": "/images/dishes/grilled-chicken-bowl.jpg",
+      "title": "File:Grilled chicken club sandwich with bacon, lettuce, tomato, and onion, and a side salad - Ojai, CA.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Grilled_chicken_club_sandwich_with_bacon%2C_lettuce%2C_tomato%2C_and_onion%2C_and_a_side_salad_-_Ojai%2C_CA.jpg/960px-Grilled_chicken_club_sandwich_with_bacon%2C_lettuce%2C_tomato%2C_and_onion%2C_and_a_side_salad_-_Ojai%2C_CA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Grilled_chicken_club_sandwich_with_bacon,_lettuce,_tomato,_and_onion,_and_a_side_salad_-_Ojai,_CA.jpg",
+      "mime": "image/jpeg",
+      "width": 2857,
+      "height": 2266,
+      "license": "CC0",
+      "artist": "Daderot"
+    },
+    "Gulab Jamun": {
+      "path": "/images/dishes/gulab-jamun.jpg",
+      "title": "File:Gulab Jamun as a Diwali Sweet.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Gulab_Jamun_as_a_Diwali_Sweet.jpg/960px-Gulab_Jamun_as_a_Diwali_Sweet.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gulab_Jamun_as_a_Diwali_Sweet.jpg",
+      "mime": "image/jpeg",
+      "width": 3077,
+      "height": 3215,
+      "license": "CC BY-SA 4.0",
+      "artist": "Yakshitha"
+    },
+    "Idli Sambar": {
+      "path": "/images/dishes/idli-sambar.jpg",
+      "title": "File:Idli Sambar.JPG",
+      "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Idli_Sambar.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Idli_Sambar.JPG",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "license": "CC BY-SA 3.0",
+      "artist": "Soumya dey at English Wikipedia"
+    },
+    "Kadai Paneer": {
+      "path": "/images/dishes/kadai-paneer.jpg",
+      "title": "File:Kadai paneer with garlic naan.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Kadai_paneer_with_garlic_naan.jpg/960px-Kadai_paneer_with_garlic_naan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kadai_paneer_with_garlic_naan.jpg",
+      "mime": "image/jpeg",
+      "width": 1792,
+      "height": 960,
+      "license": "CC BY-SA 4.0",
+      "artist": "YKanchan07"
+    },
+    "Millet Khichdi": {
+      "path": "/images/dishes/millet-khichdi.jpg",
+      "title": "File:Malaysia Airlines Meal - Uppama with Sabudana Khichdi (2).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Malaysia_Airlines_Meal_-_Uppama_with_Sabudana_Khichdi_%282%29.jpg/960px-Malaysia_Airlines_Meal_-_Uppama_with_Sabudana_Khichdi_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Malaysia_Airlines_Meal_-_Uppama_with_Sabudana_Khichdi_(2).jpg",
+      "mime": "image/jpeg",
+      "width": 4080,
+      "height": 2296,
+      "license": "CC0",
+      "artist": "Srf123"
+    },
+    "Paneer Biryani": {
+      "path": "/images/dishes/paneer-biryani.jpg",
+      "title": "File:Maithil Veg Biryani.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Maithil_Veg_Biryani.jpg/960px-Maithil_Veg_Biryani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Maithil_Veg_Biryani.jpg",
+      "mime": "image/jpeg",
+      "width": 4096,
+      "height": 3072,
+      "license": "CC BY-SA 4.0",
+      "artist": "Sntshkumar750"
+    },
+    "Pav Bhaji": {
+      "path": "/images/dishes/pav-bhaji.jpg",
+      "title": "File:Pav bhaji curry topped with butter and coriander close-up.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Pav_bhaji_curry_topped_with_butter_and_coriander_close-up.jpg/960px-Pav_bhaji_curry_topped_with_butter_and_coriander_close-up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pav_bhaji_curry_topped_with_butter_and_coriander_close-up.jpg",
+      "mime": "image/jpeg",
+      "width": 4080,
+      "height": 2748,
+      "license": "CC0",
+      "artist": "Gkm563"
+    },
+    "Quinoa Salad": {
+      "path": "/images/dishes/quinoa-salad.jpg",
+      "title": "File:Healthy quinoa salad with dried fruit.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Healthy_quinoa_salad_with_dried_fruit.jpg/960px-Healthy_quinoa_salad_with_dried_fruit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Healthy_quinoa_salad_with_dried_fruit.jpg",
+      "mime": "image/jpeg",
+      "width": 4000,
+      "height": 3000,
+      "license": "CC BY 4.0",
+      "artist": "TorbeyCharbel"
+    },
+    "Rasmalai": {
+      "path": "/images/dishes/rasmalai.jpg",
+      "title": "File:Rasmalai (43245).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Rasmalai_%2843245%29.jpg/960px-Rasmalai_%2843245%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rasmalai_(43245).jpg",
+      "mime": "image/jpeg",
+      "width": 3072,
+      "height": 4096,
+      "license": "CC BY-SA 4.0",
+      "artist": "Anushka10patel"
+    },
+    "Rogan Josh": {
+      "path": "/images/dishes/rogan-josh.jpg",
+      "title": "File:Rogan josh02.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Rogan_josh02.jpg/960px-Rogan_josh02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rogan_josh02.jpg",
+      "mime": "image/jpeg",
+      "width": 1024,
+      "height": 682,
+      "license": "CC BY 2.0",
+      "artist": "gahdjun"
+    },
+    "Veg Dum Biryani": {
+      "path": "/images/dishes/veg-dum-biryani.jpg",
+      "title": "File:Vegetable biryani special.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Vegetable_biryani_special.jpg/960px-Vegetable_biryani_special.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Vegetable_biryani_special.jpg",
+      "mime": "image/jpeg",
+      "width": 4080,
+      "height": 3060,
+      "license": "CC BY-SA 4.0",
+      "artist": "Dhivya Bharathi Official"
+    },
+    "Veg Hakka Noodles": {
+      "path": "/images/dishes/veg-hakka-noodles.jpg",
+      "title": "File:Hot and spicy hakka noodles in West Bengal, India, photographed on December 5, 2023.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Hot_and_spicy_hakka_noodles_in_West_Bengal%2C_India%2C_photographed_on_December_5%2C_2023.jpg/960px-Hot_and_spicy_hakka_noodles_in_West_Bengal%2C_India%2C_photographed_on_December_5%2C_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hot_and_spicy_hakka_noodles_in_West_Bengal,_India,_photographed_on_December_5,_2023.jpg",
+      "mime": "image/jpeg",
+      "width": 3021,
+      "height": 3480,
+      "license": "CC0",
+      "artist": "Billjones94"
+    },
+    "Veg Manchurian": {
+      "path": "/images/dishes/veg-manchurian.jpg",
+      "title": "File:Gobi manchurian.jpg",
+      "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Gobi_manchurian.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gobi_manchurian.jpg",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "license": "CC BY 2.5",
+      "artist": "scaredy_kat"
+    },
+    "Veg Thali": {
+      "path": "/images/dishes/veg-thali.jpg",
+      "title": "File:Assamese Veg Thali.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Assamese_Veg_Thali.jpg/960px-Assamese_Veg_Thali.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Assamese_Veg_Thali.jpg",
+      "mime": "image/jpeg",
+      "width": 3383,
+      "height": 2255,
+      "license": "CC BY-SA 4.0",
+      "artist": "পল্লৱ কুমাৰ নাথ"
+    }
+  },
+  "restaurant_pools": {
+    "Biryani": [
+      {
+        "path": "/images/restaurants/biryani-1.jpg",
+        "title": "File:Donne Chicken Biryani.jpg",
+        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Donne_Chicken_Biryani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Donne_Chicken_Biryani.jpg",
+        "mime": "image/jpeg",
+        "width": 712,
+        "height": 412,
+        "license": "CC BY-SA 4.0",
+        "artist": "AnshXAmolik"
+      },
+      {
+        "path": "/images/restaurants/biryani-4.jpg",
+        "title": "File:Biryani Raita.jpg",
+        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Biryani_Raita.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Biryani_Raita.jpg",
+        "mime": "image/jpeg",
+        "width": 830,
+        "height": 467,
+        "license": "CC BY-SA 4.0",
+        "artist": "Pradeepraajkumar1981"
+      },
+      {
+        "path": "/images/restaurants/biryani-p3.jpg",
+        "title": "File:\"Hyderabadi Dum Biryani\".jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/%22Hyderabadi_Dum_Biryani%22.jpg/960px-%22Hyderabadi_Dum_Biryani%22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:%22Hyderabadi_Dum_Biryani%22.jpg",
+        "mime": "image/jpeg",
+        "width": 4032,
+        "height": 2592,
+        "license": "CC BY-SA 4.0",
+        "artist": "Mahi Tatavarty"
+      }
+    ],
+    "South Indian": [
+      {
+        "path": "/images/restaurants/south-indian-3.jpg",
+        "title": "File:South Indian Uttapam.jpg",
+        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/8/83/South_Indian_Uttapam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "source_url": "https://commons.wikimedia.org/wiki/File:South_Indian_Uttapam.jpg",
+        "mime": "image/jpeg",
+        "width": 768,
+        "height": 767,
+        "license": "CC BY-SA 4.0",
+        "artist": "Harshaddhawale"
+      },
+      {
+        "path": "/images/restaurants/south-indian-4.jpg",
+        "title": "File:GKN Appam Veg Stew DSC 1292.JPG",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/GKN_Appam_Veg_Stew_DSC_1292.JPG/960px-GKN_Appam_Veg_Stew_DSC_1292.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:GKN_Appam_Veg_Stew_DSC_1292.JPG",
+        "mime": "image/jpeg",
+        "width": 1944,
+        "height": 2592,
+        "license": "CC BY-SA 2.5 in",
+        "artist": "Pranchiyettan"
+      }
+    ],
+    "North Indian": [
+      {
+        "path": "/images/restaurants/north-indian-1.jpg",
+        "title": "File:Shahi Paneer & Butter Naan.jpg",
+        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Shahi_Paneer_%26_Butter_Naan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Shahi_Paneer_%26_Butter_Naan.jpg",
+        "mime": "image/jpeg",
+        "width": 827,
+        "height": 507,
+        "license": "CC BY-SA 4.0",
+        "artist": "Shashank7200"
+      },
+      {
+        "path": "/images/restaurants/north-indian-3.jpg",
+        "title": "File:Chole Kulche (Indian Food).jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Chole_Kulche_%28Indian_Food%29.jpg/960px-Chole_Kulche_%28Indian_Food%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Chole_Kulche_(Indian_Food).jpg",
+        "mime": "image/jpeg",
+        "width": 3807,
+        "height": 2604,
+        "license": "CC BY-SA 4.0",
+        "artist": "Shreya.Bhopal"
+      },
+      {
+        "path": "/images/restaurants/north-indian-p3.jpg",
+        "title": "File:Chicken Tandoori 01.jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Chicken_Tandoori_01.jpg/960px-Chicken_Tandoori_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Chicken_Tandoori_01.jpg",
+        "mime": "image/jpeg",
+        "width": 4032,
+        "height": 3024,
+        "license": "CC BY-SA 4.0",
+        "artist": "Marajozkee"
+      }
+    ],
+    "Chinese": [
+      {
+        "path": "/images/restaurants/chinese-p2.jpg",
+        "title": "File:Vegetable fried rice from Kerala.jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Vegetable_fried_rice_from_Kerala.jpg/960px-Vegetable_fried_rice_from_Kerala.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Vegetable_fried_rice_from_Kerala.jpg",
+        "mime": "image/jpeg",
+        "width": 3000,
+        "height": 4000,
+        "license": "CC BY-SA 4.0",
+        "artist": "Ganesh Mohan T"
+      },
+      {
+        "path": "/images/restaurants/chinese-p3.jpg",
+        "title": "File:Veg Momos 2.jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Veg_Momos_2.jpg/960px-Veg_Momos_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Veg_Momos_2.jpg",
+        "mime": "image/jpeg",
+        "width": 2994,
+        "height": 2994,
+        "license": "CC BY-SA 4.0",
+        "artist": "Ganesh Mohan T"
+      }
+    ],
+    "Street Food": [
+      {
+        "path": "/images/restaurants/street-food-3.jpg",
+        "title": "File:Pav Bhaji – Popular Indian Street Food.png",
+        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Pav_Bhaji_%E2%80%93_Popular_Indian_Street_Food.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Pav_Bhaji_%E2%80%93_Popular_Indian_Street_Food.png",
+        "mime": "image/png",
+        "width": 675,
+        "height": 900,
+        "license": "CC BY-SA 4.0",
+        "artist": "PrabhatRanaWiki"
+      },
+      {
+        "path": "/images/restaurants/street-food-p2.jpg",
+        "title": "File:Aloo Tikki 2.jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Aloo_Tikki_2.jpg/960px-Aloo_Tikki_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Aloo_Tikki_2.jpg",
+        "mime": "image/jpeg",
+        "width": 4000,
+        "height": 2415,
+        "license": "CC BY-SA 4.0",
+        "artist": "Ravi Dwivedi"
+      }
+    ],
+    "Healthy": [
+      {
+        "path": "/images/restaurants/healthy-2.jpg",
+        "title": "File:Caesar Salad & Grilled Chicken (30548011308).jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Caesar_Salad_%26_Grilled_Chicken_%2830548011308%29.jpg/960px-Caesar_Salad_%26_Grilled_Chicken_%2830548011308%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Caesar_Salad_%26_Grilled_Chicken_(30548011308).jpg",
+        "mime": "image/jpeg",
+        "width": 5000,
+        "height": 4000,
+        "license": "CC BY 2.0",
+        "artist": "Prayitno / Thank you for (12 millions +) view from Los Angeles, USA"
+      },
+      {
+        "path": "/images/restaurants/healthy-3.jpg",
+        "title": "File:Sprouts Salad.JPG",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Sprouts_Salad.JPG/960px-Sprouts_Salad.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Sprouts_Salad.JPG",
+        "mime": "image/jpeg",
+        "width": 5184,
+        "height": 3456,
+        "license": "CC BY-SA 4.0",
+        "artist": "Ravi Talwar"
+      }
+    ],
+    "Desserts": [
+      {
+        "path": "/images/restaurants/desserts-2.jpg",
+        "title": "File:Jalebi image.jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Jalebi_image.jpg/960px-Jalebi_image.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Jalebi_image.jpg",
+        "mime": "image/jpeg",
+        "width": 4368,
+        "height": 2912,
+        "license": "CC BY-SA 2.0",
+        "artist": "Charles Haynes"
+      },
+      {
+        "path": "/images/restaurants/desserts-4.jpg",
+        "title": "File:Bowl of Gulab Jamuns.jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Bowl_of_Gulab_Jamuns.jpg/960px-Bowl_of_Gulab_Jamuns.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Bowl_of_Gulab_Jamuns.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1361,
+        "license": "CC BY 2.0",
+        "artist": "Upendra Kanda"
+      },
+      {
+        "path": "/images/restaurants/desserts-p3.jpg",
+        "title": "File:Badham kheer.jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Badham_kheer.jpg/960px-Badham_kheer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Badham_kheer.jpg",
+        "mime": "image/jpeg",
+        "width": 1280,
+        "height": 957,
+        "license": "CC0",
+        "artist": "Swathi sri srinivasa raghavan"
+      },
+      {
+        "path": "/images/restaurants/desserts-p4.jpg",
+        "title": "File:Kurmura Ladoo, Murmura Ladoo, Puffed Rice Ladoo 03.jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Kurmura_Ladoo%2C_Murmura_Ladoo%2C_Puffed_Rice_Ladoo_03.jpg/960px-Kurmura_Ladoo%2C_Murmura_Ladoo%2C_Puffed_Rice_Ladoo_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Kurmura_Ladoo,_Murmura_Ladoo,_Puffed_Rice_Ladoo_03.jpg",
+        "mime": "image/jpeg",
+        "width": 3000,
+        "height": 4000,
+        "license": "CC0",
+        "artist": "Smarthem"
+      }
+    ],
+    "Seafood": [
+      {
+        "path": "/images/restaurants/seafood-2.jpg",
+        "title": "File:Biriyani and Prawn Masala.jpg",
+        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Biriyani_and_Prawn_Masala.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Biriyani_and_Prawn_Masala.jpg",
+        "mime": "image/jpeg",
+        "width": 960,
+        "height": 540,
+        "license": "CC BY-SA 4.0",
+        "artist": "Tirthankar.Bachhar"
+      },
+      {
+        "path": "/images/restaurants/seafood-p2.jpg",
+        "title": "File:Crab Masala, Inani Beach Cafe (201551).jpg",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Crab_Masala%2C_Inani_Beach_Cafe_%28201551%29.jpg/960px-Crab_Masala%2C_Inani_Beach_Cafe_%28201551%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Crab_Masala,_Inani_Beach_Cafe_(201551).jpg",
+        "mime": "image/jpeg",
+        "width": 4000,
+        "height": 3000,
+        "license": "CC BY-SA 4.0",
+        "artist": "Moheen Reeyad"
+      }
+    ]
+  }
+}

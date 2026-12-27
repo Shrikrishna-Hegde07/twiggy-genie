@@ -1,6 +1,7 @@
 import {
   MapPin,
   Search,
+  Settings,
   ShoppingBag,
   Sparkles,
   User,
@@ -146,6 +147,21 @@ export function Header({
           </button>
 
           <ThemeSelector theme={theme} onChange={onThemeChange} />
+
+          <button
+            type="button"
+            onClick={() => onNavigate("settings")}
+            aria-label="Settings"
+            title="Settings"
+            className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border transition shrink-0"
+            style={{
+              backgroundColor: view === "settings" ? "var(--primary-soft)" : "var(--surface)",
+              borderColor: view === "settings" ? "var(--primary)" : "var(--border)",
+              color: view === "settings" ? "var(--primary)" : "var(--text-secondary)",
+            }}
+          >
+            <Settings className="h-4 w-4" />
+          </button>
 
           <button
             type="button"

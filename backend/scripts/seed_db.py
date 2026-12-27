@@ -76,10 +76,29 @@ def load_dataset(dataset_dir: Path) -> tuple[list[dict], list[dict]]:
     return restaurants, dishes
 
 
+def _load_image_manifest() -> dict:
+    manifest_path = BACKEND_DIR.parent / "data" / "media" / "image_manifest.json"
+    if manifest_path.exists():
+        return json.loads(manifest_path.read_text(encoding="utf-8"))
+    return {}
+
+
+def _attribution_str(entry: dict | None) -> str | None:
+    if not entry:
+        return None
+    artist = str(entry.get("artist", "Wikimedia Commons")).strip()
+    lic = str(entry.get("license", "")).strip()
+    return f"{artist} ({lic})"[:295] if lic else artist[:295]
+
+
 def seed_database(dataset_dir: Path | None = None, create_tables: bool = True) -> dict[str, int]:
     settings = get_settings()
     source_dir = dataset_dir or settings.resolved_dataset_dir
     restaurants_data, dishes_data = load_dataset(source_dir)
+    manifest = _load_image_manifest()
+    dish_imgs = manifest.get("dishes", {})
+    rest_pools = manifest.get("restaurant_pools", {})
+    cuisine_counters: dict[str, int] = {}
 
     if create_tables:
         Base.metadata.create_all(bind=get_engine())
@@ -95,6 +114,17 @@ def seed_database(dataset_dir: Path | None = None, create_tables: bool = True) -
             scan = scan_untrusted_text(row["description"])
             if scan.flagged:
                 flagged_count += 1
+            cuisine = row["cuisine"]
+            pool = rest_pools.get(cuisine, [])
+            img_entry = None
+            if pool:
+                idx = cuisine_counters.get(cuisine, 0)
+                img_entry = pool[idx % len(pool)]
+                cuisine_counters[cuisine] = idx + 1
+            r_img_url = img_entry["path"] if img_entry else None
+            r_img_src = "wikimedia_commons_cuisine" if img_entry else None
+            r_img_attr = _attribution_str(img_entry)
+
             existing = existing_restaurants.get(row["id"])
             if existing is None:
                 db.add(
@@ -102,7 +132,7 @@ def seed_database(dataset_dir: Path | None = None, create_tables: bool = True) -
                         id=row["id"],
                         name=row["name"],
                         city=row["city"],
-                        cuisine=row["cuisine"],
+                        cuisine=cuisine,
                         description=row["description"],
                         lat=float(row["lat"]),
                         lng=float(row["lng"]),
@@ -111,13 +141,16 @@ def seed_database(dataset_dir: Path | None = None, create_tables: bool = True) -
                         is_open=bool(row["is_open"]),
                         price_band=int(row["price_band"]),
                         injection_flagged=scan.flagged,
+                        image_url=r_img_url,
+                        image_source=r_img_src,
+                        image_attribution=r_img_attr,
                     )
                 )
                 r_inserted += 1
             else:
                 existing.name = row["name"]
                 existing.city = row["city"]
-                existing.cuisine = row["cuisine"]
+                existing.cuisine = cuisine
                 existing.description = row["description"]
                 existing.lat = float(row["lat"])
                 existing.lng = float(row["lng"])
@@ -126,6 +159,10 @@ def seed_database(dataset_dir: Path | None = None, create_tables: bool = True) -
                 existing.is_open = bool(row["is_open"])
                 existing.price_band = int(row["price_band"])
                 existing.injection_flagged = scan.flagged
+                if existing.image_source != "owner_upload":
+                    existing.image_url = r_img_url
+                    existing.image_source = r_img_src
+                    existing.image_attribution = r_img_attr
                 r_updated += 1
 
         db.flush()
@@ -139,6 +176,12 @@ def seed_database(dataset_dir: Path | None = None, create_tables: bool = True) -
             else:
                 allergens_val = None
                 allergens_verified = False
+
+            base_name = row["name"].split(" (")[0].strip()
+            d_entry = dish_imgs.get(base_name)
+            d_img_url = d_entry["path"] if d_entry else None
+            d_img_src = "wikimedia_commons_dish" if d_entry else None
+            d_img_attr = _attribution_str(d_entry)
 
             existing_d = existing_dishes.get(row["id"])
             if existing_d is None:
@@ -156,6 +199,9 @@ def seed_database(dataset_dir: Path | None = None, create_tables: bool = True) -
                         prep_minutes=int(row["prep_minutes"]),
                         rating=float(row["rating"]),
                         is_available=bool(row.get("is_available", True)),
+                        image_url=d_img_url,
+                        image_source=d_img_src,
+                        image_attribution=d_img_attr,
                     )
                 )
                 d_inserted += 1
@@ -171,6 +217,10 @@ def seed_database(dataset_dir: Path | None = None, create_tables: bool = True) -
                 existing_d.prep_minutes = int(row["prep_minutes"])
                 existing_d.rating = float(row["rating"])
                 existing_d.is_available = bool(row.get("is_available", True))
+                if existing_d.image_source != "owner_upload":
+                    existing_d.image_url = d_img_url
+                    existing_d.image_source = d_img_src
+                    existing_d.image_attribution = d_img_attr
                 d_updated += 1
 
         db.commit()

@@ -62,6 +62,9 @@ def serialize_dish_for_user(
         allergen_safe=allergen_check.allowed,
         safety_status=safety_status,  # type: ignore[arg-type]
         safety_warnings=warnings,
+        image_url=dish.image_url,
+        image_source=dish.image_source,
+        image_attribution=dish.image_attribution,
     )
 
 
@@ -117,6 +120,9 @@ def serialize_restaurant(
         avg_prep_minutes=avg_prep,
         compatible_dish_count=compatible_count,
         eta=eta,
+        image_url=restaurant.image_url,
+        image_source=restaurant.image_source,
+        image_attribution=restaurant.image_attribution,
     )
 
 

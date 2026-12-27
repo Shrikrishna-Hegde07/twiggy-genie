@@ -39,6 +39,9 @@ class RestaurantSummaryOut(BaseModel):
     avg_prep_minutes: int | None = None
     compatible_dish_count: int | None = None
     eta: ETABreakdownOut | None = None
+    image_url: str | None = None
+    image_source: str | None = None
+    image_attribution: str | None = None
 
 
 class DishOut(BaseModel):
@@ -58,6 +61,9 @@ class DishOut(BaseModel):
     allergen_safe: bool = True
     safety_status: Literal["SAFE", "BLOCKED", "UNVERIFIED"] = "SAFE"
     safety_warnings: list[str] = Field(default_factory=list)
+    image_url: str | None = None
+    image_source: str | None = None
+    image_attribution: str | None = None
 
 
 class MenuResponseOut(BaseModel):

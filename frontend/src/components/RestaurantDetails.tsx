@@ -1,6 +1,6 @@
 import { ArrowLeft, Clock, MapPin, ShieldAlert, Sparkles, Star } from "lucide-react";
 import { formatPriceBand, getRestaurantImage } from "../lib/media";
-import type { Cart, MenuResponse } from "../types";
+import type { Cart, Dish, MenuResponse } from "../types";
 import { MenuSection } from "./MenuSection";
 import { SmartFoodImage } from "./SmartFoodImage";
 
@@ -14,6 +14,7 @@ interface RestaurantDetailsProps {
   onAddDish: (dishId: string) => void;
   onUpdateQty: (dishId: string, qty: number) => void;
   onAskGenieAboutRestaurant: (restaurantId: string, restaurantName: string) => void;
+  onAskGenieAboutDish?: (dish: Dish, restaurantName: string) => void;
 }
 
 export function RestaurantDetails({
@@ -26,6 +27,7 @@ export function RestaurantDetails({
   onAddDish,
   onUpdateQty,
   onAskGenieAboutRestaurant,
+  onAskGenieAboutDish,
 }: RestaurantDetailsProps) {
   if (loading) {
     return (
@@ -176,6 +178,9 @@ export function RestaurantDetails({
         busy={busy}
         onAddDish={onAddDish}
         onUpdateQty={onUpdateQty}
+        onAskGenieAboutDish={
+          onAskGenieAboutDish ? (d) => onAskGenieAboutDish(d, r.name) : undefined
+        }
       />
     </div>
   );

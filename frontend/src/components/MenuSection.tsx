@@ -11,6 +11,7 @@ interface MenuSectionProps {
   busy?: boolean;
   onAddDish: (dishId: string) => void;
   onUpdateQty: (dishId: string, qty: number) => void;
+  onAskGenieAboutDish?: (dish: Dish) => void;
 }
 
 export function MenuSection({
@@ -21,6 +22,7 @@ export function MenuSection({
   busy = false,
   onAddDish,
   onUpdateQty,
+  onAskGenieAboutDish,
 }: MenuSectionProps) {
   const [query, setQuery] = useState("");
   const [vegFilter, setVegFilter] = useState<"all" | "veg" | "egg" | "nonveg">("all");
@@ -165,6 +167,7 @@ export function MenuSection({
                     busy={busy}
                     onAdd={onAddDish}
                     onUpdateQty={onUpdateQty}
+                    onAskGenie={onAskGenieAboutDish}
                   />
                 ))}
               </div>

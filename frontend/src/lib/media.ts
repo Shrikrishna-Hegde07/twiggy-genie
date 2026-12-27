@@ -1,6 +1,7 @@
-// Curated original cuisine photography mapped to dataset cuisines and dishes.
-// Note: Dataset records do not include restaurant-uploaded image URLs; these are
-// curated category/cuisine visuals used with graceful fallback when image_url is absent.
+// Curated, genuinely licensed real food photography sourced from Wikimedia Commons
+// (CC0 / CC BY / CC BY-SA / Public Domain — full attribution in /images/ATTRIBUTION.json).
+// Note: Fictional dataset records do not contain restaurant-uploaded venue photos;
+// these are verified real dish/cuisine photographs mapped per dish name and cuisine pool.
 
 export const CITIES = [
   "Bengaluru",
@@ -25,70 +26,74 @@ export const FOOD_CATEGORIES: FoodCategoryMeta[] = [
     label: "Biryani",
     cuisine: "Biryani",
     subtitle: "Layered & aromatic",
-    image: "/images/cuisine-biryani.jpg",
+    image: "/images/categories/biryani.jpg",
   },
   {
     id: "south-indian",
     label: "South Indian",
     cuisine: "South Indian",
     subtitle: "Dosas, idlis & chutneys",
-    image: "/images/cuisine-south-indian.jpg",
+    image: "/images/categories/south-indian.jpg",
   },
   {
     id: "north-indian",
     label: "North Indian",
     cuisine: "North Indian",
     subtitle: "Curries, naans & tandoor",
-    image: "/images/cuisine-north-indian.jpg",
+    image: "/images/categories/north-indian.jpg",
   },
   {
     id: "chinese",
     label: "Chinese",
     cuisine: "Chinese",
     subtitle: "Wok-tossed Indo-Chinese",
-    image: "/images/cuisine-chinese.jpg",
+    image: "/images/categories/chinese.jpg",
   },
   {
     id: "street-food",
     label: "Street Food",
     cuisine: "Street Food",
     subtitle: "Chaat, pav bhaji & bites",
-    image: "/images/cuisine-street-food.jpg",
+    image: "/images/categories/street-food.jpg",
   },
   {
     id: "healthy",
     label: "Healthy",
     cuisine: "Healthy",
     subtitle: "Salads, bowls & khichdi",
-    image: "/images/cuisine-healthy.jpg",
+    image: "/images/categories/healthy.jpg",
   },
   {
     id: "desserts",
     label: "Desserts",
     cuisine: "Desserts",
     subtitle: "Mithai, rasmalai & more",
-    image: "/images/cuisine-desserts.jpg",
+    image: "/images/categories/desserts.jpg",
   },
   {
     id: "seafood",
     label: "Seafood",
     cuisine: "Seafood",
     subtitle: "Coastal curries & grills",
-    image: "/images/cuisine-seafood.jpg",
+    image: "/images/categories/seafood.jpg",
   },
 ];
 
-export const HERO_IMAGE = "/images/hero-feast.jpg";
+export const HERO_IMAGE = "/images/hero-feast-real.jpg";
+
+function slugify(value: string): string {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
 
 const CUISINE_IMAGE_MAP: Record<string, string> = {
-  biryani: "/images/cuisine-biryani.jpg",
-  "south indian": "/images/cuisine-south-indian.jpg",
-  "north indian": "/images/cuisine-north-indian.jpg",
-  chinese: "/images/cuisine-chinese.jpg",
-  "street food": "/images/cuisine-street-food.jpg",
-  healthy: "/images/cuisine-healthy.jpg",
-  desserts: "/images/cuisine-desserts.jpg",
-  seafood: "/images/cuisine-seafood.jpg",
+  biryani: "/images/categories/biryani.jpg",
+  "south indian": "/images/categories/south-indian.jpg",
+  "north indian": "/images/categories/north-indian.jpg",
+  chinese: "/images/categories/chinese.jpg",
+  "street food": "/images/categories/street-food.jpg",
+  healthy: "/images/categories/healthy.jpg",
+  desserts: "/images/categories/desserts.jpg",
+  seafood: "/images/categories/seafood.jpg",
 };
 
 export function getRestaurantImage(
@@ -96,7 +101,7 @@ export function getRestaurantImage(
   explicitUrl?: string | null
 ): string {
   if (explicitUrl) return explicitUrl;
-  return CUISINE_IMAGE_MAP[cuisine.trim().toLowerCase()] || "/images/hero-feast.jpg";
+  return CUISINE_IMAGE_MAP[cuisine.trim().toLowerCase()] || "/images/hero-feast-real.jpg";
 }
 
 export function getDishImage(
@@ -105,21 +110,9 @@ export function getDishImage(
   explicitUrl?: string | null
 ): string {
   if (explicitUrl) return explicitUrl;
-  const low = dishName.toLowerCase();
-  if (low.includes("biryani")) return "/images/cuisine-biryani.jpg";
-  if (/(dosa|idli|vada|upma|lemon rice|chettinad)/.test(low))
-    return "/images/cuisine-south-indian.jpg";
-  if (/(noodle|manchurian|fried rice|schezwan|kung pao|chilli paneer)/.test(low))
-    return "/images/cuisine-chinese.jpg";
-  if (/(prawn|crab|fish)/.test(low)) return "/images/cuisine-seafood.jpg";
-  if (/(gulab|rasmalai|brownie|custard|chikki)/.test(low))
-    return "/images/cuisine-desserts.jpg";
-  if (/(salad|quinoa|khichdi|sprouts|grilled chicken bowl)/.test(low))
-    return "/images/cuisine-healthy.jpg";
-  if (/(pani puri|bhel|pav bhaji|vada pav|dabeli|kathi roll)/.test(low))
-    return "/images/cuisine-street-food.jpg";
-  if (/(paneer|paratha|dal|chole|butter chicken|rogan josh|jeera)/.test(low))
-    return "/images/cuisine-north-indian.jpg";
+  const baseName = dishName.split(" (")[0].trim();
+  const slug = slugify(baseName);
+  if (slug) return `/images/dishes/${slug}.jpg`;
   return getRestaurantImage(cuisineFallback);
 }
 

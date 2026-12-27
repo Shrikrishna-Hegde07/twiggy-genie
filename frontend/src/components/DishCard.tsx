@@ -1,4 +1,4 @@
-import { AlertTriangle, Clock, Flame, Minus, Plus, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Clock, Flame, Minus, Plus, ShieldCheck, Sparkles } from "lucide-react";
 import { getDishImage } from "../lib/media";
 import type { Dish } from "../types";
 import { SmartFoodImage } from "./SmartFoodImage";
@@ -11,6 +11,7 @@ interface DishCardProps {
   busy?: boolean;
   onAdd: (dishId: string) => void;
   onUpdateQty?: (dishId: string, qty: number) => void;
+  onAskGenie?: (dish: Dish) => void;
 }
 
 function DietIndicator({ vegType }: { vegType: Dish["veg_type"] }) {
@@ -41,6 +42,7 @@ export function DishCard({
   busy = false,
   onAdd,
   onUpdateQty,
+  onAskGenie,
 }: DishCardProps) {
   const blocked = !dish.diet_compatible || !dish.allergen_safe || !dish.is_available;
   const imgSrc = getDishImage(dish.name, cuisineFallback, dish.image_url);
@@ -154,6 +156,19 @@ export function DishCard({
             >
               {dish.safety_warnings[0]}
             </span>
+          )}
+
+          {onAskGenie && (
+            <button
+              type="button"
+              onClick={() => onAskGenie(dish)}
+              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold transition hover:opacity-80"
+              style={{ color: "var(--primary)", backgroundColor: "var(--primary-soft)" }}
+              title="Ask Genie about allergens, cheaper or less spicy alternatives"
+            >
+              <Sparkles className="h-2.5 w-2.5" />
+              Ask Genie
+            </button>
           )}
         </div>
       </div>
