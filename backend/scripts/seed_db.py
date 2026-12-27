@@ -159,7 +159,7 @@ def seed_database(dataset_dir: Path | None = None, create_tables: bool = True) -
                 existing.is_open = bool(row["is_open"])
                 existing.price_band = int(row["price_band"])
                 existing.injection_flagged = scan.flagged
-                if existing.image_source != "owner_upload":
+                if existing.image_source != "owner_upload" and img_entry is not None:
                     existing.image_url = r_img_url
                     existing.image_source = r_img_src
                     existing.image_attribution = r_img_attr
@@ -217,7 +217,7 @@ def seed_database(dataset_dir: Path | None = None, create_tables: bool = True) -
                 existing_d.prep_minutes = int(row["prep_minutes"])
                 existing_d.rating = float(row["rating"])
                 existing_d.is_available = bool(row.get("is_available", True))
-                if existing_d.image_source != "owner_upload":
+                if existing_d.image_source != "owner_upload" and d_entry is not None:
                     existing_d.image_url = d_img_url
                     existing_d.image_source = d_img_src
                     existing_d.image_attribution = d_img_attr

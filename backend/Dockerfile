@@ -15,6 +15,7 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY backend/ ./
 COPY data/source/ /app/data/source/
+COPY data/media/image_manifest.json /app/data/media/image_manifest.json
 
 ENV DATASET_DIR=/app/data/source \
     API_HOST=0.0.0.0 \
