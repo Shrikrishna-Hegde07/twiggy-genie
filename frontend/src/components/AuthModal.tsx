@@ -1,17 +1,19 @@
 import { useState } from "react";
-import { Flame, ShieldCheck, Sparkles } from "lucide-react";
+import { ShieldCheck, Sparkles, X } from "lucide-react";
 import { api } from "../api/client";
+import { CITIES } from "../lib/media";
 import type { DietType, UserProfile } from "../types";
+import { BrandLogo } from "./BrandLogo";
 
 interface AuthModalProps {
   onAuthenticated: (token: string, user: UserProfile) => void;
+  onClose?: () => void;
 }
 
-const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 const DIETS: DietType[] = ["veg", "jain", "eggetarian", "nonveg"];
 const ALLERGENS = ["peanut", "dairy", "gluten", "soy", "egg", "shellfish", "tree_nut"];
 
-export function AuthModal({ onAuthenticated }: AuthModalProps) {
+export function AuthModal({ onAuthenticated, onClose }: AuthModalProps) {
   const [mode, setMode] = useState<"eval" | "login" | "register">("eval");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,11 +25,8 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const toggleAllergen = (a: string) => {
-    setAllergens((prev) =>
-      prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]
-    );
-  };
+  const toggleAllergen = (a: string) =>
+    setAllergens((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,25 +59,39 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FFFBF7] p-4">
-      <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-7 shadow-xl shadow-stone-200/60">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F9571E] to-[#E3410D] text-white shadow-md shadow-orange-200">
-            <Flame className="h-6 w-6" />
-          </div>
-          <div>
-            <h1 className="font-display text-xl font-extrabold text-stone-900">
-              Twiggy Genie
-            </h1>
-            <p className="flex items-center gap-1 text-xs text-stone-500">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              AI Food Ordering over Authenticated MCP
-            </p>
-          </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+      <div
+        className="relative w-full max-w-md rounded-3xl border p-6 sm:p-7 shadow-2xl max-h-[92dvh] overflow-y-auto"
+        style={{
+          backgroundColor: "var(--surface)",
+          borderColor: "var(--border)",
+          color: "var(--text)",
+        }}
+      >
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close sign in dialog"
+            className="absolute top-4 right-4 rounded-full p-1.5"
+            style={{ color: "var(--text-muted)" }}
+          >
+            <X className="h-5 w-5" />
+          </button>
+        )}
+
+        <div className="mb-5 space-y-1.5">
+          <BrandLogo />
+          <p className="flex items-center gap-1.5 pt-1 text-xs" style={{ color: "var(--text-secondary)" }}>
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--mint)" }} />
+            Tell us what you crave. Genie finds, checks &amp; previews it safely.
+          </p>
         </div>
 
-        {/* Mode Tabs */}
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-stone-100 p-1 mb-5 text-xs font-semibold">
+        <div
+          className="mb-5 grid grid-cols-3 gap-1 rounded-xl p-1 text-xs font-bold"
+          style={{ backgroundColor: "var(--surface-muted)" }}
+        >
           {(
             [
               ["eval", "Quick Eval"],
@@ -93,11 +106,12 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
                 setMode(key);
                 setError(null);
               }}
-              className={`rounded-lg py-2 transition ${
-                mode === key
-                  ? "bg-white text-stone-900 shadow-xs"
-                  : "text-stone-500 hover:text-stone-800"
-              }`}
+              className="rounded-lg py-2 transition"
+              style={{
+                backgroundColor: mode === key ? "var(--surface)" : "transparent",
+                color: mode === key ? "var(--text)" : "var(--text-muted)",
+                boxShadow: mode === key ? "var(--shadow-xs)" : "none",
+              }}
             >
               {label}
             </button>
@@ -107,7 +121,7 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
         <form onSubmit={handleSubmit} className="space-y-3.5 text-sm">
           {mode === "register" && (
             <div>
-              <label className="mb-1 block text-xs font-semibold text-stone-600">
+              <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
                 Full Name
               </label>
               <input
@@ -115,7 +129,12 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Aarav Sharma"
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-[#F9571E] focus:outline-none"
+                className="w-full rounded-xl border px-3 py-2 text-sm focus:outline-none"
+                style={{
+                  backgroundColor: "var(--bg)",
+                  borderColor: "var(--border)",
+                  color: "var(--text)",
+                }}
               />
             </div>
           )}
@@ -123,7 +142,7 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
           {mode !== "eval" && (
             <>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-stone-600">
+                <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
                   Email
                 </label>
                 <input
@@ -132,11 +151,16 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-[#F9571E] focus:outline-none"
+                  className="w-full rounded-xl border px-3 py-2 text-sm focus:outline-none"
+                  style={{
+                    backgroundColor: "var(--bg)",
+                    borderColor: "var(--border)",
+                    color: "var(--text)",
+                  }}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-stone-600">
+                <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
                   Password
                 </label>
                 <input
@@ -146,7 +170,12 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-[#F9571E] focus:outline-none"
+                  className="w-full rounded-xl border px-3 py-2 text-sm focus:outline-none"
+                  style={{
+                    backgroundColor: "var(--bg)",
+                    borderColor: "var(--border)",
+                    color: "var(--text)",
+                  }}
                 />
               </div>
             </>
@@ -156,13 +185,18 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-stone-600">
+                  <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
                     Diet Profile
                   </label>
                   <select
                     value={diet}
                     onChange={(e) => setDiet(e.target.value as DietType)}
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-[#F9571E] focus:outline-none"
+                    className="w-full rounded-xl border px-3 py-2 text-sm focus:outline-none"
+                    style={{
+                      backgroundColor: "var(--bg)",
+                      borderColor: "var(--border)",
+                      color: "var(--text)",
+                    }}
                   >
                     {DIETS.map((d) => (
                       <option key={d} value={d}>
@@ -172,13 +206,18 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-stone-600">
+                  <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
                     City
                   </label>
                   <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-[#F9571E] focus:outline-none"
+                    className="w-full rounded-xl border px-3 py-2 text-sm focus:outline-none"
+                    style={{
+                      backgroundColor: "var(--bg)",
+                      borderColor: "var(--border)",
+                      color: "var(--text)",
+                    }}
                   >
                     {CITIES.map((c) => (
                       <option key={c} value={c}>
@@ -190,7 +229,7 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-stone-600">
+                <label className="mb-1 block text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
                   Default Budget (₹)
                 </label>
                 <input
@@ -199,13 +238,18 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
                   max={50000}
                   value={budget}
                   onChange={(e) => setBudget(Number(e.target.value))}
-                  className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-[#F9571E] focus:outline-none"
+                  className="w-full rounded-xl border px-3 py-2 text-sm tabular-nums focus:outline-none"
+                  style={{
+                    backgroundColor: "var(--bg)",
+                    borderColor: "var(--border)",
+                    color: "var(--text)",
+                  }}
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-stone-600">
-                  Restricted Allergens
+                <label className="mb-1.5 block text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
+                  Allergens to Block
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {ALLERGENS.map((a) => {
@@ -215,11 +259,12 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
                         key={a}
                         type="button"
                         onClick={() => toggleAllergen(a)}
-                        className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
-                          selected
-                            ? "border-[#F9571E] bg-[#FFF4ED] text-[#E3410D]"
-                            : "border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300"
-                        }`}
+                        className="rounded-full border px-2.5 py-1 text-[11px] font-semibold transition"
+                        style={{
+                          backgroundColor: selected ? "var(--primary-soft)" : "var(--surface-muted)",
+                          borderColor: selected ? "var(--primary)" : "var(--border)",
+                          color: selected ? "var(--primary)" : "var(--text-secondary)",
+                        }}
                       >
                         {a}
                       </button>
@@ -231,7 +276,14 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
           )}
 
           {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <div
+              className="rounded-xl border px-3 py-2 text-xs font-medium"
+              style={{
+                backgroundColor: "var(--danger-soft)",
+                borderColor: "var(--danger)",
+                color: "var(--danger)",
+              }}
+            >
               {error}
             </div>
           )}
@@ -239,11 +291,11 @@ export function AuthModal({ onAuthenticated }: AuthModalProps) {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F9571E] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#E3410D] disabled:opacity-50"
+            className="tg-btn-primary flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-extrabold"
           >
             <Sparkles className="h-4 w-4" />
             {loading
-              ? "Connecting…"
+              ? "Starting session…"
               : mode === "eval"
               ? "Launch Fresh Eval Session"
               : mode === "login"

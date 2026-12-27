@@ -1,4 +1,13 @@
 export type DietType = "veg" | "jain" | "eggetarian" | "nonveg";
+export type ThemeMode = "light" | "dark" | "system";
+export type AppView =
+  | "home"
+  | "explore"
+  | "search"
+  | "genie"
+  | "restaurant"
+  | "orders"
+  | "profile";
 
 export interface Address {
   id: string;
@@ -45,8 +54,11 @@ export interface RestaurantSummary {
   cuisine: string;
   description: string;
   sanitized_description: string;
+  data_trust?: string;
   injection_detected: boolean;
   injection_warnings: string[];
+  lat?: number;
+  lng?: number;
   rating: number;
   open_hours: string;
   is_open: boolean;
@@ -55,6 +67,8 @@ export interface RestaurantSummary {
   avg_prep_minutes?: number | null;
   compatible_dish_count?: number | null;
   eta?: ETABreakdown | null;
+  image_url?: string | null;
+  cover_image_url?: string | null;
 }
 
 export interface Dish {
@@ -74,6 +88,14 @@ export interface Dish {
   allergen_safe: boolean;
   safety_status: "SAFE" | "BLOCKED" | "UNVERIFIED";
   safety_warnings: string[];
+  image_url?: string | null;
+}
+
+export interface MenuResponse {
+  restaurant: RestaurantSummary;
+  dishes: Dish[];
+  total_matching_dishes: number;
+  profile_constraints_applied: Record<string, unknown>;
 }
 
 export interface CartItem {

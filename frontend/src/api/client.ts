@@ -4,8 +4,10 @@ import type {
   ConversationDetail,
   ConversationSummary,
   DietType,
+  MenuResponse,
   Order,
   OrderPreview,
+  RestaurantSummary,
   UserProfile,
 } from "../types";
 
@@ -46,6 +48,17 @@ async function request<T>(
     );
   }
   return body as T;
+}
+
+function toQuery(params: Record<string, string | number | boolean | undefined | null>): string {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== "") {
+      sp.set(k, String(v));
+    }
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : "";
 }
 
 export const api = {
@@ -122,17 +135,66 @@ export const api = {
   deleteAddress: (token: string, id: string) =>
     request<void>(`/api/profile/addresses/${id}`, token, { method: "DELETE" }),
 
+  getRestaurants: (
+    token: string,
+    filters: {
+      query?: string;
+      city?: string;
+      cuisine?: string;
+      only_open?: boolean;
+      min_rating?: number;
+      max_price_band?: number;
+      max_budget?: number;
+      max_eta_minutes?: number;
+      respect_user_constraints?: boolean;
+      limit?: number;
+    } = {}
+  ) =>
+    request<RestaurantSummary[]>(
+      `/api/restaurants${toQuery(filters)}`,
+      token
+    ),
+
+  getRestaurant: (token: string, restaurantId: string) =>
+    request<RestaurantSummary>(`/api/restaurants/${encodeURIComponent(restaurantId)}`, token),
+
+  getMenu: (
+    token: string,
+    restaurantId: string,
+    filters: {
+      query?: string;
+      min_price?: number;
+      max_price?: number;
+      veg_type?: "veg" | "egg" | "nonveg";
+      jain_only?: boolean;
+      min_spice?: number;
+      max_spice?: number;
+      exclude_allergens?: string;
+      only_compatible?: boolean;
+    } = {}
+  ) =>
+    request<MenuResponse>(
+      `/api/restaurants/${encodeURIComponent(restaurantId)}/menu${toQuery(filters)}`,
+      token
+    ),
+
   getCart: (token: string) => request<Cart>("/api/cart", token),
 
   addToCart: (
     token: string,
     dishId: string,
     quantity = 1,
-    mode: "add" | "set" = "add"
+    mode: "add" | "set" = "add",
+    replaceDishId?: string
   ) =>
     request<Cart>("/api/cart/items", token, {
       method: "POST",
-      body: JSON.stringify({ dish_id: dishId, quantity, mode }),
+      body: JSON.stringify({
+        dish_id: dishId,
+        quantity,
+        mode,
+        ...(replaceDishId ? { replace_dish_id: replaceDishId } : {}),
+      }),
     }),
 
   updateCartItem: (token: string, dishId: string, quantity: number) =>
@@ -140,6 +202,9 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ quantity }),
     }),
+
+  removeCartItem: (token: string, dishId: string) =>
+    request<Cart>(`/api/cart/items/${dishId}`, token, { method: "DELETE" }),
 
   clearCart: (token: string) =>
     request<Cart>("/api/cart", token, { method: "DELETE" }),

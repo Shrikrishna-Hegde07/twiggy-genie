@@ -1,30 +1,142 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  --color-brand-50: #fff4ed;
-  --color-brand-100: #ffe6d5;
-  --color-brand-500: #f9571e;
-  --color-brand-600: #e3410d;
-  --color-brand-700: #bc310c;
-  --color-cream: #fffbf7;
-  --color-sand: #f6efe6;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   Twiggy Genie — Centralized Design Tokens
+   Original palette: Deep Coral Orange + Warm Cream + Fresh Mint
+   Light: Soft Off-White | Dark: Deep Charcoal
+   ============================================================ */
+:root {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface-muted: #f4efe8;
+  --surface-cream: #f8f0e5;
+  --surface-elevated: #ffffff;
+  --border: #e6dfd5;
+  --border-subtle: #eee9e1;
+  --text: #1a1715;
+  --text-secondary: #5c544d;
+  --text-muted: #847a71;
+
+  --primary: #e84a27;
+  --primary-hover: #cf3a1b;
+  --primary-soft: #fff1ec;
+  --primary-ring: rgba(232, 74, 39, 0.22);
+
+  --mint: #169e74;
+  --mint-soft: #e6f7f1;
+  --mint-text: #0f7656;
+
+  --amber: #d97706;
+  --amber-soft: #fef3c7;
+
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+
+  --shadow-xs: 0 1px 2px rgba(26, 23, 21, 0.05);
+  --shadow-sm: 0 4px 12px rgba(26, 23, 21, 0.06);
+  --shadow-md: 0 12px 30px rgba(26, 23, 21, 0.08);
+}
+
+.dark {
+  --bg: #111214;
+  --surface: #1a1c20;
+  --surface-muted: #22252b;
+  --surface-cream: #25201c;
+  --surface-elevated: #23262d;
+  --border: #2f333c;
+  --border-subtle: #252830;
+  --text: #f5f3ef;
+  --text-secondary: #c2bbb3;
+  --text-muted: #8f8982;
+
+  --primary: #f26241;
+  --primary-hover: #ff7452;
+  --primary-soft: rgba(242, 98, 65, 0.14);
+  --primary-ring: rgba(242, 98, 65, 0.3);
+
+  --mint: #2bc494;
+  --mint-soft: rgba(43, 196, 148, 0.14);
+  --mint-text: #5ee0b7;
+
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.15);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 6px 16px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.45);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
-  font-family: var(--font-sans);
-  background-color: var(--color-cream);
-  color: #1c1917;
   margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
-h1, h2, h3, .font-display {
-  font-family: var(--font-display);
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.tg-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, background-color 200ms ease;
+}
+
+.tg-card-interactive:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  box-shadow: var(--shadow-sm);
+}
+
+.tg-btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+}
+
+.tg-btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+
+.tg-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.tg-btn-primary:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 ::-webkit-scrollbar {
@@ -35,9 +147,17 @@ h1, h2, h3, .font-display {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d6cfc7;
+  background: color-mix(in srgb, var(--text-muted) 40%, transparent);
   border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #b5aba0;
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
