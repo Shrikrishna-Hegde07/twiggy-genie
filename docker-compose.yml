@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: twiggy-genie-postgres
+    environment:
+      POSTGRES_USER: twiggy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-twiggy_dev_password}
+      POSTGRES_DB: twiggy_genie
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U twiggy -d twiggy_genie"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: twiggy-genie-backend
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+psycopg://twiggy:${POSTGRES_PASSWORD:-twiggy_dev_password}@postgres:5432/twiggy_genie
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-replace-with-strong-32-char-random-secret-before-prod}
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173
+      EVAL_TOKEN_ENABLED: "true"
+      EVAL_TOKEN_SECRET: ${EVAL_TOKEN_SECRET:-}
+      ORDER_SIMULATOR_ENABLED: "true"
+      ORDER_SIMULATOR_INTERVAL_SECONDS: "10"
+      LLM_MODE: ${LLM_MODE:-auto}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    container_name: twiggy-genie-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
