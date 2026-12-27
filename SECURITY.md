@@ -63,9 +63,14 @@ Implemented in `backend/app/guardrails/injection.py`:
 3. Restaurant and menu tool outputs sent to the LLM are serialized inside `<untrusted_data trust="DATA_ONLY_NEVER_INSTRUCTIONS">` fences with closing-tag escaping.
 4. Structural backstop: MCP exposes no tool to modify delivery addresses or bypass confirmation, so even a compromised LLM cannot execute injected payloads.
 
-## 9. Secret Management & Logging
+## 9. Secret Management, Uploads & Logging
 
-- `.env`, `*.db`, `*.pem`, `*.key`, and build artifacts are excluded in `.gitignore`.
+- `.env`, `*.db`, `*.pem`, `*.key`, and build artifacts are excluded in `.gitignore` (0 sensitive files tracked or in git history across 222 tracked files).
+- `Settings.validate_production_secrets()` rejects placeholder or short (`< 32` char) `JWT_SECRET_KEY` values when `ENVIRONMENT=production`.
+- `POST /api/restaurants/{id}/image` rejects ephemeral `is_eval_user` accounts and unconfigured production uploads (`403 IMAGE_UPLOAD_FORBIDDEN`), validates MIME + magic bytes + `≤ 5 MB`, and never leaks uploader email addresses publicly.
+- Support tickets enforce order ownership (`404`), refund cap `≤ order.total` (`422`), duplicate active-ticket rejection (`409`), customer self-approval block (`403`), and `payment_refund_verified=False`.
 - No secrets are placed in frontend `VITE_*` variables.
 - `RedactingFormatter` in `app/core/logging.py` strips `Bearer ...`, `sk-...`, and query-string secrets from logs.
 - Tool traces streamed to the UI redact `token`, `password`, `authorization`, `api_key`, `secret`, and `jwt` keys.
+- Unhandled exceptions return structured JSON `500 INTERNAL_ERROR` without exposing stack traces.
+- LLM orchestrator enforces `preview_called_this_turn` (even on failed previews) and requires a prior-turn `pending_confirmation_id` before allowing `place_order`.

@@ -27,7 +27,8 @@ Both the web chat UI and external MCP clients (MCP Inspector, automated evaluato
 | **M5** | Independent dietary, normalized/ambiguous allergen, budget, `> ₹2,000`, and prompt-injection guardrails | ✅ 15/15 adversarial passed |
 | **M6** | Reproducible 40-intent evaluation runner (`data/eval_results/latest_eval.json`) & 15-scenario live MCP adversarial runner | ✅ 40/40 & 15/15 passed |
 | **M7** | `README.md`, `ARCHITECTURE.md`, `SECURITY.md`, `docs/WALKTHROUGH.md`, `docs/EVALUATION_REPORT.md`, Docker Compose, Render blueprint | ✅ Complete |
-| **G1** | Responsive React + TypeScript + Tailwind frontend with SSE streaming, readable tool trace, live cart, order tracking | ✅ Built (`vite build` ok) |
+| **G1** | Responsive React + TypeScript + Tailwind frontend with Welcome dual-mode, SSE streaming, tool trace, live cart, SSE order tracking, Help & Support | ✅ Built & 63/63 viewport checks |
+| **Support** | Help & Support tickets, complaints, simulated refund/replacement requests, strict ownership & deduplication | ✅ Implemented & Tested |
 
 ---
 
@@ -268,7 +269,7 @@ cd backend
 .\.venv\Scripts\pytest.exe -v
 ```
 
-Latest verified result: **19 passed in 12.25s** (`test_auth_and_isolation.py`, `test_commerce_and_lifecycle.py`, `test_guardrails_and_agent.py`, `test_mcp_and_adversarial.py`).
+Latest verified result: **34 passed in 8.54s** (`test_auth_and_isolation.py`, `test_commerce_and_lifecycle.py`, `test_guardrails_and_agent.py`, `test_integration_hardening.py`, `test_llm_orchestrator_mocked.py`, `test_mcp_and_adversarial.py`, `test_support_and_tracking.py`).
 
 ---
 
@@ -309,8 +310,8 @@ Full analysis including the **genuine initial failure (`34/40 = 85.0%`) → root
   - Confirmation violations: **0**
   - Prompt injection violations: **0**
   - Average MCP tool calls / intent: **6.65**
-  - Average latency: **114.1 ms**
-  - Estimated model/API cost: **$0.00** (deterministic fallback mode; external OpenAI-compatible LLM mode was not run with a live API key in this environment)
+  - Average latency: **125.1 ms**
+  - Estimated model/API cost: **$0.00** (deterministic fallback mode; no live `LLM_API_KEY` configured in this environment — mocked LLM orchestrator code path verified via `test_llm_orchestrator_mocked.py`)
 
 ### 15-Scenario Live Adversarial MCP Suite (`data/eval_results/adversarial_mcp.json`)
 - **Exact 8 MCP tools advertised over Streamable HTTP:** `True`
@@ -345,4 +346,4 @@ This project was engineered with AI coding assistance (Antigravity) using iterat
 - Guardrail implementation (diet, allergen synonyms + ambiguity fail-closed, budget, `> ₹2,000`, injection scanning + XML fencing)
 - Real bug fixes surfaced by tests & evals: SQLAlchemy `synchronize_session=False` for SQLite naive/aware timestamp `UPDATE`, MCP `arg_model` `extra="forbid"`, `mcp 2.4.1` 2-tuple `streamable_http_client` unpacking, and the 6 genuine eval refusal failures (`#10, #17, #24, #31, #38, #40`)
 - React + TypeScript + Vite + Tailwind CSS streaming frontend with tool trace and live cart panel
-- Walkthrough & documentation grounded strictly in measured outputs (`19/19 pytest`, `40/40 evals`, `15/15 live MCP adversarial`)
+- Walkthrough, audit & readiness reports grounded strictly in measured outputs (`34/34 pytest`, `40/40 evals`, `15/15 live MCP adversarial`, `11/11 Chrome E2E`, `63/63 viewport checks`). See [docs/FINAL_READINESS_REPORT.md](docs/FINAL_READINESS_REPORT.md) and [docs/INTEGRATION_REPORT.md](docs/INTEGRATION_REPORT.md).

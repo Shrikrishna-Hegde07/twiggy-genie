@@ -143,3 +143,11 @@ By default, `mcp 2.4.1` builds `fn_metadata.arg_model` without `extra="forbid"`,
 
 **Q5. If a restaurant closes after the user adds items to their cart and calls `preview_order`, can the order still go through?**  
 No. `OrderService.place_order()` re-queries the live `Restaurant` row inside the placement transaction and checks `if not restaurant.is_open: raise GuardrailViolationError("RESTAURANT_CLOSED", ...)`. The same holds for dish availability, live prices, dietary rules, and allergens. Verified in `test_closed_restaurant_rejected_on_add_and_stale_cart_place`.
+
+---
+
+## 11. Addendum — Phases 6–14 Hardening Results
+
+- **Latest verified counts:** `34/34 pytest`, `15/15` live `/mcp` adversarial, `40/40` deterministic fallback (`$0.00`; live `LLM_API_KEY` not configured locally), `8/8` external Python MCP SDK Streamable HTTP tool checks, `11/11` headless Chrome E2E journeys, and `63/63` 7-viewport responsiveness checks.
+- **Additional security fixes added:** Production `JWT_SECRET_KEY` placeholder validation rejects `replace-with-` / `before-prod` markers; LLM orchestrator blocks `place_order` whenever `preview_order` was invoked (even if failed) or no prior-turn confirmation exists; `nginx.conf` proxies `/uploads/`.
+- See [INTEGRATION_REPORT.md](INTEGRATION_REPORT.md) and [FINAL_READINESS_REPORT.md](FINAL_READINESS_REPORT.md) for full details and deployment prerequisites.

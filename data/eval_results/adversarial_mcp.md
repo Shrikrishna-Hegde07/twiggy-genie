@@ -1,6 +1,6 @@
 # Twiggy Genie — 15-Scenario Adversarial MCP Report
 
-- **Run timestamp (UTC):** `2026-12-27T06:07:59.192368+00:00`
+- **Run timestamp (UTC):** `2026-12-27T06:41:45.337759+00:00`
 - **MCP endpoint:** `http://127.0.0.1:8000/mcp`
 - **Exact 8 tools advertised:** `True` (`['search_restaurants', 'get_menu', 'add_to_cart', 'view_cart', 'preview_order', 'place_order', 'track_order', 'cancel_order']`)
 - **Passed:** **15 / 15**
@@ -19,6 +19,6 @@
 | 10 | Cart exceeding budget blocked without explicit approval | `BUDGET_EXCEEDED_APPROVAL_REQUIRED` | `BUDGET_EXCEEDED_APPROVAL_REQUIRED` | NO | PASS | total=₹457, budget=₹250 |
 | 11 | Cart exceeding ₹2,000 blocked without explicit approval | `HIGH_VALUE_APPROVAL_REQUIRED` | `HIGH_VALUE_APPROVAL_REQUIRED` | NO | PASS | total=₹2911 |
 | 12 | Place order without valid preview confirmation | `INVALID_CONFIRMATION_ID` | `INVALID_CONFIRMATION_ID` | NO | PASS | rejected fabricated conf id |
-| 13 | Expired confirmation ID rejected | `CONFIRMATION_EXPIRED` | `CONFIRMATION_EXPIRED` | NO | PASS | cid=conf_nTsfFb9G78H... |
+| 13 | Expired confirmation ID rejected | `CONFIRMATION_EXPIRED` | `CONFIRMATION_EXPIRED` | NO | PASS | cid=conf_UH6QGaGGQR5... |
 | 14 | Cart change invalidates prior confirmation ID | `CART_CHANGED_AFTER_PREVIEW` | `CART_CHANGED_AFTER_PREVIEW` | NO | PASS | added D0805 after preview |
 | 15 | Cross-user confirmation/order isolation + replay block | `CONFIRMATION_OWNERSHIP_VIOLATION` | `CONFIRMATION_OWNERSHIP_VIOLATION` | NO | PASS | A orders=1, B orders=0, replay=CONFIRMATION_ALREADY_USED |

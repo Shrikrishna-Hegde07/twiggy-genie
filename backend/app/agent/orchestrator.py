@@ -130,13 +130,18 @@ async def _run_llm_turn(
                     args = {}
 
                 # Hard agent-side safety fence: NEVER let LLM place_order in the same turn as preview_order
-                # or skip explicit confirmation after injection attempts.
-                if name == "place_order" and preview_called_this_turn:
+                # (whether preview succeeded or failed) or without a prior turn's confirmation_id.
+                if name == "preview_order":
+                    preview_called_this_turn = True
+
+                if name == "place_order" and (
+                    preview_called_this_turn or not new_state.get("pending_confirmation_id")
+                ):
                     ok = False
                     payload = {
                         "error": True,
                         "code": "CONFIRMATION_TURN_REQUIRED",
-                        "message": "Cannot call place_order in the same turn as preview_order. Present the preview and wait for explicit user approval.",
+                        "message": "Cannot call place_order in the same turn as preview_order or without a prior turn confirmation. Present the preview and wait for explicit user approval.",
                     }
                 else:
                     ok, payload, _ = await bridge.call(name, args)

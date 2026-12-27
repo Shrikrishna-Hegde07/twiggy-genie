@@ -92,7 +92,8 @@ class Settings(BaseSettings):
         if self.environment.lower() == "production":
             insecure = (
                 "dev-only-insecure-secret",
-                "replace-with-a-strong-random-secret",
+                "replace-with-",
+                "before-prod",
                 "changeme",
             )
             if len(self.jwt_secret_key.strip()) < 32 or any(

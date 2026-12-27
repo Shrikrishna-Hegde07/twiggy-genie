@@ -48,7 +48,7 @@ flowchart LR
 | `app/repositories/` | All SQLAlchemy queries isolated from HTTP routes and business rules |
 | `app/services/` | Commerce logic, Haversine ETA, cart mutations, confirmation generation/consumption, order lifecycle & background simulator |
 | `app/guardrails/` | Independent safety checks: dietary, normalized/ambiguous allergen, budget & ₹2,000 threshold, prompt-injection scanner & untrusted-data framing |
-| `app/api/` | Thin FastAPI routers (`/api/auth`, `/api/profile`, `/api/eval/token`, `/api/restaurants`, `/api/cart`, `/api/orders`, `/api/conversations`, `/api/chat/stream`, `/health`, `/ready`) |
+| `app/api/` | Thin FastAPI routers (`/api/auth`, `/api/profile`, `/api/eval/token`, `/api/restaurants`, `/api/cart`, `/api/orders` + SSE `/stream`, `/api/support/tickets`, `/api/conversations`, `/api/chat/stream`, `/health`, `/ready`) |
 | `app/mcp/` | Official Python MCP SDK server mounted at `/mcp` with Streamable HTTP transport and strict bearer auth |
 | `app/agent/` | LLM tool-calling wrapper, explicit Ask-vs-Act intent policy, deterministic fallback planner, MCP client bridge, multi-turn orchestrator |
 | `app/evaluations/` | Reproducible 40-intent evaluation runner and 15-scenario adversarial MCP suite |
