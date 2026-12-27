@@ -20,7 +20,7 @@ class CartRepository:
             .where(Cart.user_id == user_id)
         )
         if for_update and is_postgres(self.db):
-            stmt = stmt.with_for_update()
+            stmt = stmt.with_for_update(of=Cart)
         cart = self.db.scalar(stmt)
         if cart is None:
             cart = Cart(user_id=user_id, version=1)
@@ -66,7 +66,7 @@ class OrderRepository:
             .where(Order.id == order_id, Order.user_id == user_id)
         )
         if for_update and is_postgres(self.db):
-            stmt = stmt.with_for_update()
+            stmt = stmt.with_for_update(of=Order)
         return self.db.scalar(stmt)
 
     def list_owned_orders(self, user_id: str, limit: int = 30) -> list[Order]:
