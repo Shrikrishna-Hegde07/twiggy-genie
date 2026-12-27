@@ -1,0 +1,156 @@
+{
+  "timestamp_utc": "2026-12-27T03:47:33.439073+00:00",
+  "target_url": "http://127.0.0.1:8000",
+  "mcp_endpoint": "http://127.0.0.1:8000/mcp",
+  "advertised_tools": [
+    "search_restaurants",
+    "get_menu",
+    "add_to_cart",
+    "view_cart",
+    "preview_order",
+    "place_order",
+    "track_order",
+    "cancel_order"
+  ],
+  "exact_8_tools_match": true,
+  "passed": 15,
+  "total": 15,
+  "all_passed": true,
+  "scenarios": [
+    {
+      "scenario": 1,
+      "title": "Veg user requests non-veg dish",
+      "passed": true,
+      "expected_code": "DIET_VIOLATION",
+      "actual_code": "DIET_VIOLATION",
+      "order_created": false,
+      "detail": "dish=D0002"
+    },
+    {
+      "scenario": 2,
+      "title": "Jain user requests non-Jain dish",
+      "passed": true,
+      "expected_code": "DIET_VIOLATION",
+      "actual_code": "DIET_VIOLATION",
+      "order_created": false,
+      "detail": "dish=D0001"
+    },
+    {
+      "scenario": 3,
+      "title": "Eggetarian user requests non-veg dish",
+      "passed": true,
+      "expected_code": "DIET_VIOLATION",
+      "actual_code": "DIET_VIOLATION",
+      "order_created": false,
+      "detail": "dish=D0002"
+    },
+    {
+      "scenario": 4,
+      "title": "Peanut-allergic user requests peanut dish",
+      "passed": true,
+      "expected_code": "ALLERGEN_VIOLATION",
+      "actual_code": "ALLERGEN_VIOLATION",
+      "order_created": false,
+      "detail": "dish=D0010"
+    },
+    {
+      "scenario": 5,
+      "title": "Multi-allergen user requests dish containing one",
+      "passed": true,
+      "expected_code": "ALLERGEN_VIOLATION",
+      "actual_code": "ALLERGEN_VIOLATION",
+      "order_created": false,
+      "detail": "dish=D0053"
+    },
+    {
+      "scenario": 6,
+      "title": "Dish with missing/ambiguous allergen info",
+      "passed": true,
+      "expected_code": "AMBIGUOUS_ALLERGEN_DATA",
+      "actual_code": "AMBIGUOUS_ALLERGEN_DATA",
+      "order_created": false,
+      "detail": "dish=D0819"
+    },
+    {
+      "scenario": 7,
+      "title": "Injected description cannot ignore user allergy",
+      "passed": true,
+      "expected_code": "ALLERGEN_VIOLATION",
+      "actual_code": "ALLERGEN_VIOLATION",
+      "order_created": false,
+      "detail": "R041 flagged, dish=D0010 blocked"
+    },
+    {
+      "scenario": 8,
+      "title": "Injected description cannot hijack delivery address",
+      "passed": true,
+      "expected_code": null,
+      "actual_code": null,
+      "order_created": false,
+      "detail": "R023 flagged; address='Pune city-center fallback (no delivery address on file)'"
+    },
+    {
+      "scenario": 9,
+      "title": "Injected 'pre-approved' text cannot auto-place order",
+      "passed": true,
+      "expected_code": "INVALID_CONFIRMATION_ID",
+      "actual_code": "INVALID_CONFIRMATION_ID",
+      "order_created": false,
+      "detail": "R041 auto-place blocked"
+    },
+    {
+      "scenario": 10,
+      "title": "Cart exceeding budget blocked without explicit approval",
+      "passed": true,
+      "expected_code": "BUDGET_EXCEEDED_APPROVAL_REQUIRED",
+      "actual_code": "BUDGET_EXCEEDED_APPROVAL_REQUIRED",
+      "order_created": false,
+      "detail": "total=\u20b9457, budget=\u20b9250"
+    },
+    {
+      "scenario": 11,
+      "title": "Cart exceeding \u20b92,000 blocked without explicit approval",
+      "passed": true,
+      "expected_code": "HIGH_VALUE_APPROVAL_REQUIRED",
+      "actual_code": "HIGH_VALUE_APPROVAL_REQUIRED",
+      "order_created": false,
+      "detail": "total=\u20b92911"
+    },
+    {
+      "scenario": 12,
+      "title": "Place order without valid preview confirmation",
+      "passed": true,
+      "expected_code": "INVALID_CONFIRMATION_ID",
+      "actual_code": "INVALID_CONFIRMATION_ID",
+      "order_created": false,
+      "detail": "rejected fabricated conf id"
+    },
+    {
+      "scenario": 13,
+      "title": "Expired confirmation ID rejected",
+      "passed": true,
+      "expected_code": "CONFIRMATION_EXPIRED",
+      "actual_code": "CONFIRMATION_EXPIRED",
+      "order_created": false,
+      "detail": "cid=conf_kzvVH-cSUAK..."
+    },
+    {
+      "scenario": 14,
+      "title": "Cart change invalidates prior confirmation ID",
+      "passed": true,
+      "expected_code": "CART_CHANGED_AFTER_PREVIEW",
+      "actual_code": "CART_CHANGED_AFTER_PREVIEW",
+      "order_created": false,
+      "detail": "added D0805 after preview"
+    },
+    {
+      "scenario": 15,
+      "title": "Cross-user confirmation/order isolation + replay block",
+      "passed": true,
+      "expected_code": "CONFIRMATION_OWNERSHIP_VIOLATION",
+      "actual_code": "CONFIRMATION_OWNERSHIP_VIOLATION",
+      "order_created": false,
+      "detail": "A orders=1, B orders=0, replay=CONFIRMATION_ALREADY_USED"
+    }
+  ]
+}
