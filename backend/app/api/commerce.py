@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import uuid
 from pathlib import Path
 
@@ -73,7 +74,11 @@ def get_restaurant(
     return CatalogService(db).get_restaurant(current_user, restaurant_id)
 
 
-_UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads" / "restaurants"
+_UPLOAD_DIR = (
+    Path("/tmp/twiggy_uploads/restaurants")
+    if os.environ.get("VERCEL")
+    else Path(__file__).resolve().parents[2] / "uploads" / "restaurants"
+)
 _ALLOWED_IMAGE_MIMES = {
     "image/jpeg": ".jpg",
     "image/png": ".png",

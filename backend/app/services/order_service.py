@@ -21,6 +21,7 @@ from app.services.eta_service import (
     calculate_platform_fee,
     resolve_user_destination,
 )
+from app.services.lifecycle_simulator import advance_due_orders_for_user
 
 
 def serialize_order(order: Order) -> OrderOut:
@@ -324,6 +325,7 @@ class OrderService:
         return serialize_order(created)
 
     def track_orders(self, user: User, order_id: str | None = None) -> list[OrderOut]:
+        advance_due_orders_for_user(self.db, user.id, order_id=order_id)
         if order_id:
             order = self.orders.get_owned_order(user.id, order_id.strip().upper())
             if order is None:

@@ -93,6 +93,38 @@ def advance_order_once(
         return None
 
 
+def advance_due_orders_for_user(
+    db: Session,
+    user_id: str,
+    order_id: str | None = None,
+) -> int:
+    """Catch up elapsed lifecycle transitions strictly from persisted timestamps.
+
+    Keeps order progression accurate on stateless/scale-to-zero hosts (e.g. Vercel
+    Fluid Compute or sleeping Render Free instances) where background loops pause.
+    """
+    settings = get_settings()
+    if not settings.order_simulator_enabled:
+        return 0
+    threshold = int(settings.order_simulator_interval_seconds)
+    if order_id:
+        targets = [order_id.strip().upper()]
+    else:
+        rows = OrderRepository(db).list_owned_orders(user_id)
+        targets = [o.id for o in rows if o.status in NEXT_SIMULATED_STATUS]
+
+    total_steps = 0
+    for oid in targets:
+        for _ in range(len(NEXT_SIMULATED_STATUS)):
+            advanced = advance_order_once(
+                db, oid, force=False, min_age_seconds=threshold, actor="simulator"
+            )
+            if advanced is None:
+                break
+            total_steps += 1
+    return total_steps
+
+
 def tick_simulator_once() -> int:
     """Scan active orders and advance eligible ones by at most one step."""
     advanced = 0

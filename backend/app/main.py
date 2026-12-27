@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -32,7 +33,7 @@ async def lifespan(_app: FastAPI):
 
     stop_event = asyncio.Event()
     sim_task: asyncio.Task[None] | None = None
-    if settings.order_simulator_enabled:
+    if settings.order_simulator_enabled and not os.environ.get("VERCEL"):
         sim_task = asyncio.create_task(simulator_loop(stop_event))
 
     # Start official MCP Streamable HTTP session manager inside app lifespan
@@ -83,9 +84,16 @@ def create_app() -> FastAPI:
     # Mount authenticated Streamable HTTP MCP server at /mcp (no 307 redirects)
     app.router.routes.append(AuthenticatedMCPRoute())
 
-    # Serve optional validated restaurant-owner uploaded images
-    uploads_dir = Path(__file__).resolve().parents[1] / "uploads"
-    uploads_dir.mkdir(parents=True, exist_ok=True)
+    # Serve optional validated restaurant-owner uploaded images (serverless-safe /tmp fallback)
+    if os.environ.get("VERCEL"):
+        uploads_dir = Path("/tmp/twiggy_uploads")
+    else:
+        uploads_dir = Path(__file__).resolve().parents[1] / "uploads"
+    try:
+        uploads_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        uploads_dir = Path("/tmp/twiggy_uploads")
+        uploads_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 
     return app
